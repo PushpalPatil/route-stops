@@ -1,0 +1,43 @@
+name,location,category,why,hours,lat,lng,rating,review_count,google_place_id
+Devoción,25 E 20th St,coffee,a single-origin pour-over from beans roasted the same week in Colombia,Mon-Fri 07:00-18:00; Sat-Sun 07:30-18:00,40.739111,-73.989113,4.5,1060,ChIJH1KZKilZwokRYwSxtHI3_N0
+Stumptown Coffee Roasters,18 W 29th St,coffee,a flat white or the black sesame matcha,Mon-Fri 06:30-17:00; Sat-Sun 07:00-17:00,40.74574,-73.988227,4.5,1726,ChIJT2h1HKZZwokR0kgzEtsa03k
+Levain Bakery Flatiron,2 W 18th St,dessert,the chocolate chip walnut cookie,Mon-Wed 07:00-23:00; Thu-Sat 07:00-24:00; Sun-Sun 07:00-23:00,40.738692,-73.992483,4.7,1792,ChIJz3tZjmVZwokRAjhxe7rjhAA
+Anita Gelato NoMad,1141 Broadway,dessert,a scoop of lemon cookie gelato,Mon-Sun 08:00-24:00,40.744,-73.989169,4.7,2212,ChIJkd9WcVVZwokRZTGJvhrZOB0
+Lady M Cake Boutique NoMad,1178 Broadway,dessert,a slice of the green tea mille crêpes,Mon-Sat 11:00-21:00; Sun-Sun 11:00-19:00,40.745334,-73.988485,4.6,905,ChIJ4dOzCKZZwokRTDZm4yrHq7E
+Dough Doughnuts Flatiron,14 W 19th St,dessert,the hibiscus or dulce de leche doughnut,Mon-Sun 08:00-19:00,40.739424,-73.9924,4.5,3382,ChIJFQLWr5VbwokRnbtHDMFSBeE
+Breads Bakery Union Square,18 E 16th St,dessert,the chocolate babka,Mon-Sun 07:00-20:00,40.736827,-73.991691,4.6,2571,ChIJcWebfphZwokRRrPNZD7byJw
+Shake Shack Madison Square Park,"Madison Square Park, 23rd St & Madison Ave",food,a ShackBurger and a black and white shake,Mon-Sun 10:00-23:00,40.741518,-73.988173,4.5,7954,ChIJz1idlLxYwokRwl1Twi2KrIQ
+S&P Lunch,174 5th Ave,food,a pastrami sandwich at the counter,Mon-Fri 08:00-20:00; Sat-Sun 09:00-20:00,40.741139,-73.990147,4.6,751,ChIJw85ZeK9ZwokRLfXj_uCbn9Q
+Flatiron Building,175 5th Ave,viewpoints,the classic shot from the plaza at 23rd St and Broadway,Mon-Sun 00:00-24:00,40.74106,-73.989699,4.5,16016,ChIJZx8c96NZwokRJklw7SVhKt4
+Madison Square Park,11 Madison Ave,sights,the public art on the lawns and the view up to the Empire State Building,Mon-Sun 06:00-23:00,40.742195,-73.987999,4.6,22092,ChIJp32RvaZZwokRfH0Zgzl9mXk
+Bryant Park Public Restroom (42nd St),"Bryant Park, mid-block on 42nd St behind the library",bathrooms,a famously clean free restroom with fresh flowers and classical music,Mon-Sun 08:00-22:00,40.754058,-73.982674,4.7,646,ChIJd8xUyMdZwokRUzup9PrL0Bo
+Union Square Park,201 Park Ave S,sights,"the Greenmarket (Mon, Wed, Fri, Sat until 6pm)",Mon-Sun 06:00-01:00,40.735823,-73.990521,4.6,17720,ChIJuwazLZ9ZwokRoDhp6p5_XCo
+Strand Book Store,828 Broadway,sights,the rare book room and the cheap carts out front,Mon-Sun 10:00-21:00,40.733252,-73.990953,4.8,17168,ChIJnSKGEJlZwokRQIpiCvzKzV4
+Eataly Chiosco,"999 Broadway, New York, NY 10010, USA",coffee,,Mon-Sun 09:00-21:00,40.7420204,-73.98906989999999,4.5,107,ChIJyXbcHqRZwokRuQggt23Elpk
+Hole In The Wall - Flatiron,"37 W 24th St, New York, NY 10010, USA",coffee,,Mon 08:00-20:00; Tue-Fri 08:00-21:00; Sat 09:00-21:00; Sun 09:00-20:00,40.74328260000001,-73.9910239,4.8,5097,ChIJQ-CvczNZwokRpXG_aN7SPgE
+Rêve Coffee,"135 W 24th St, New York, NY 10011, USA",coffee,,Mon-Sun 06:00-18:00,40.7444177,-73.9937156,4.6,158,ChIJmV7MxDJZwokRCOeOsn21RFg
+Monoblend Coffee,"142 W 23rd St, New York, NY 10011, USA",coffee,,Mon-Sat 07:00-18:00; Sun 08:00-18:00,40.743367899999996,-73.99457819999999,4.7,296,ChIJ7UKDHgBZwokRST_mUhWTIdE
+{petite} maman,"210 Murray St, New York, NY 10282, USA",coffee,,Mon-Fri 07:30-17:00; Sat-Sun 08:00-16:00,40.7152765,-74.01459419999999,4.8,225,ChIJVxpH38xbwokRRcqSwuRVwW4
+Bluestone Lane Battery Park Café,"2 River Ter., New York, NY 10282, USA",coffee,,Mon-Sun 07:00-17:00,40.7154162,-74.016195,4.7,883,ChIJzffnTxpbwokRWBCUpZ5YdvQ
+Hutch and Waldo,"300 Vesey St, New York, NY 10282, USA",coffee,,Mon-Sun 07:00-16:00,40.714581700000004,-74.0170531,4.7,124,ChIJ8aqrBDtbwokRXxc1stzf8js
+Pura Vida - NoMad,"1151 Broadway, New York, NY 10001, USA",food,,Mon-Sat 07:00-22:00; Sun 07:00-21:00,40.74431,-73.989201,4.7,1967,ChIJK-CuuZVZwokRBPbPoomm2Ig
+The Grey Dog - Flatiron,"55 W 26th St, New York, NY 10010, USA",food,,Mon-Sun 08:00-21:00,40.744720099999995,-73.9909535,4.5,1301,ChIJt2PCp4hZwokReAAR0V9FuLY
+Jack's Wife Freda,"116 8th Ave, New York, NY 10011, USA",food,,Mon-Thu 08:30-22:00; Fri-Sat 08:30-23:00; Sun 08:30-21:00,40.7408832,-74.0014193,4.5,2498,ChIJyWBz6jxZwokRQTUeDbf2TmA
+Brooklyn Bread Cafe,"111 Murray St, New York, NY 10007, USA",food,,Mon-Sun 06:00-16:00,40.7151967,-74.01232499999999,4.6,300,ChIJ393MKQBbwokRUIZRHI5xf7I
+Friedman's,"245 Murray St, New York, NY 10282, USA",food,,Mon-Fri 10:00-21:45; Sat-Sun 09:00-21:45,40.7150075,-74.0148738,4.8,836,ChIJ-SnUQsZbwokRVelfRIPAYcQ
+ZAZA,"104 Greenwich St, New York, NY 10006, USA",food,,Mon-Sun 07:00-14:55,40.7084781,-74.01352500000002,4.5,1756,ChIJRVYm7f1ZwokR2DcmGOSHUFc
+REGULAR NYC,"19 Rector St, New York, NY 10006, USA",food,,Mon-Fri 07:00-15:00; Sat-Sun 07:00-16:00,40.70804,-74.014163,4.8,915,ChIJwbmbdGRbwokRpdV5H4afCEc
+COZY FOOD COF'E,"27 Whitehall St, New York, NY 10004, USA",food,,Open 24 hours,40.7035062,-74.0130073,4.6,146,ChIJSYh8PQBbwokRRFWH_Gcxx4A
+SALSWEE,"180 5th Ave, New York, NY 10010, USA",dessert,,Mon-Sun 07:00-21:00,40.7412849,-73.9901094,4.6,2354,ChIJLyg8CaBZwokRbwSEztdB0Y8
+Statue of Liberty Lookout,"Battery Park Underpass, New York, NY 10004, USA",viewpoint,,Open 24 hours,40.700923599999996,-74.0151612,4.5,7031,ChIJm9tkjRJawokR1LRAe3Sh-6w
+Silverstein Family Park,"Greenwich St, New York, NY 10007, USA",sights,,Open 24 hours,40.7131944,-74.01149720000001,4.5,427,ChIJKejjaBlawokRhiUndNy4ghQ
+One World Observatory,"117 West St, New York, NY 10007, USA",sights,,Mon-Sun 09:00-21:00,40.713006199999995,-74.013173,4.7,26773,ChIJTWE_0BtawokRVJNGH5RS448
+One World Trade Center,"285 Fulton St, New York, NY 10007, USA",sights,,,40.7127431,-74.0133795,4.8,31532,ChIJy7cGfBlawokR5l2e93hsoEA
+Public bathroom,"New York, NY 10011, USA",bathroom,,Mon-Sun 07:00-22:00,40.7435365,-74.0099704,5,5,ChIJ985AGABZwokRHUyCYAGZjVU
+Public Restroom,"Little Island, Pier 55 at Hudson River Park, Hudson River Greenway, New York, NY 10014, USA",bathroom,,Mon-Sun 06:00-21:00,40.7416973,-74.0106456,4.8,56,ChIJOxhoelVZwokRRa1yyZMCbj0
+Female Bathroom,"New York, NY 10013, USA",bathroom,,,40.7191328,-74.0117769,5,1,ChIJVVUQBR5awokRVG8LZMsuIXI
+Battery Park City Soccer Field,"201 Warren St, New York, NY 10282, USA",bathroom,,Mon-Sun 08:00-21:00,40.716040899999996,-74.0139452,4.7,29,ChIJkZtlPxxawokRJvtm9H0JmPc
+Male Bathroom,"New York, NY 10006, USA",bathroom,,,40.7115131,-74.0126204,4.7,3,ChIJAcDoJhpawokRJYKv7PfV_RY
+Public Restroom,"Liberty Court, 200 Rector Pl, New York, NY 10280, USA",bathroom,,,40.7084711,-74.0163977,5,1,ChIJs8baJgBbwokRqHwiSsx_DQ8
+Bathroom in Wagner Park,"Battery Pl, New York, NY 10280, USA",bathroom,,,40.705343899999995,-74.0182145,5,3,ChIJD2k7NQBbwokRjTwdoWv0sig
+Public Bathroom,"20 Battery Pl, New York, NY 10280, USA",bathroom,,,40.7051412,-74.0181298,5,4,ChIJxbZ0LwBbwokRuz8k3zXMmPk

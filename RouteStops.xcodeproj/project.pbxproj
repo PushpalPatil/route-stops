@@ -1,0 +1,489 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08646421F8F9BF50FDBDE36A /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C54DA6D3973EB90CF925EFF8 /* ModelTests.swift */; };
+		1529C91E4C3D0A15242D7442 /* RouteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51217C2A0941DEC9D2BE67B /* RouteView.swift */; };
+		34E6623D17D2D1625EABF6A6 /* NudgesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 381D85105659E2D441AEB712 /* NudgesView.swift */; };
+		4443BEABADADB988F57B9607 /* RouteStopsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A7FEC65A94D4D3A2BFD0D2 /* RouteStopsApp.swift */; };
+		6BFA441E8377334C358A2D1D /* TripPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DE69B8228B509EF489A4F3 /* TripPlanner.swift */; };
+		6D088AAE0A3D12DA795047ED /* places.csv in Resources */ = {isa = PBXBuildFile; fileRef = FD034246E948AA684D9EFDAE /* places.csv */; };
+		7C7ADFC7C3DE27FF45158A7F /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7D94D204217D226DCD1CBF /* LocationProvider.swift */; };
+		7FCB9EF3F353E6202A31FA84 /* ItineraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C600A30A1B03C2BD9AB36DB /* ItineraryView.swift */; };
+		9469D564E7D518293AF24C80 /* Place.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B93888000B956BB0A336DBA /* Place.swift */; };
+		95765ED2100050FECD03C91A /* PlaceCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1342230C31682480FC5468 /* PlaceCSV.swift */; };
+		9A5056FBDF430DB000D10707 /* flatiron-to-battery.gpx in Resources */ = {isa = PBXBuildFile; fileRef = 64BA512C1CE0D2823DBC7FE1 /* flatiron-to-battery.gpx */; };
+		A6FFE71A3D91C2987C4BC529 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FAB730E05D3CA7C10EF6919 /* Style.swift */; };
+		B32B7BBD640862BD92778D32 /* NudgeScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 302E0AD03EFD53684AD1B6CF /* NudgeScheduler.swift */; };
+		CE9CD18ACD00A8A80D30583E /* NearbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEB9FE19ACF0215C62EC36BF /* NearbyView.swift */; };
+		E4AED73B01D431594FC5EFE7 /* WeeklyHours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E105BE2295E4A9838C9F3F /* WeeklyHours.swift */; };
+		E6CABB21660AD0084A72C5B9 /* Nudges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD796051FC2FA8E1610AD4C /* Nudges.swift */; };
+		EC504FB8829D49D329244709 /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8660F961496DD678B0B89705 /* Route.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		014E8FA8C792227A95FD22CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E63AF2521F8DC4C9E1A2995B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B7C206F5D7E74EBDC9090CB9;
+			remoteInfo = RouteStops;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		020CC806B42C03D01179E90B /* RouteStopsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RouteStopsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		302E0AD03EFD53684AD1B6CF /* NudgeScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeScheduler.swift; sourceTree = "<group>"; };
+		381D85105659E2D441AEB712 /* NudgesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgesView.swift; sourceTree = "<group>"; };
+		5DD796051FC2FA8E1610AD4C /* Nudges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nudges.swift; sourceTree = "<group>"; };
+		64BA512C1CE0D2823DBC7FE1 /* flatiron-to-battery.gpx */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "flatiron-to-battery.gpx"; sourceTree = "<group>"; };
+		6F7D94D204217D226DCD1CBF /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationProvider.swift; sourceTree = "<group>"; };
+		7B93888000B956BB0A336DBA /* Place.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Place.swift; sourceTree = "<group>"; };
+		7C600A30A1B03C2BD9AB36DB /* ItineraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryView.swift; sourceTree = "<group>"; };
+		7FAB730E05D3CA7C10EF6919 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		8660F961496DD678B0B89705 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
+		98E105BE2295E4A9838C9F3F /* WeeklyHours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyHours.swift; sourceTree = "<group>"; };
+		9A1342230C31682480FC5468 /* PlaceCSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceCSV.swift; sourceTree = "<group>"; };
+		A6A7FEC65A94D4D3A2BFD0D2 /* RouteStopsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteStopsApp.swift; sourceTree = "<group>"; };
+		AEB9FE19ACF0215C62EC36BF /* NearbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyView.swift; sourceTree = "<group>"; };
+		B1DE69B8228B509EF489A4F3 /* TripPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanner.swift; sourceTree = "<group>"; };
+		C2418BE08A1668160D7C91C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C47A70E5C71986FFD0279BE5 /* RouteStops.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RouteStops.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C54DA6D3973EB90CF925EFF8 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
+		E51217C2A0941DEC9D2BE67B /* RouteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteView.swift; sourceTree = "<group>"; };
+		FD034246E948AA684D9EFDAE /* places.csv */ = {isa = PBXFileReference; path = places.csv; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1B3DA1241210F04238A7C86B /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				6F7D94D204217D226DCD1CBF /* LocationProvider.swift */,
+				302E0AD03EFD53684AD1B6CF /* NudgeScheduler.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		260E6754AED184D4238701A5 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				7C600A30A1B03C2BD9AB36DB /* ItineraryView.swift */,
+				AEB9FE19ACF0215C62EC36BF /* NearbyView.swift */,
+				381D85105659E2D441AEB712 /* NudgesView.swift */,
+				E51217C2A0941DEC9D2BE67B /* RouteView.swift */,
+				7FAB730E05D3CA7C10EF6919 /* Style.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		4A42027F3E7D5D293AFE05EE /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				5DD796051FC2FA8E1610AD4C /* Nudges.swift */,
+				7B93888000B956BB0A336DBA /* Place.swift */,
+				9A1342230C31682480FC5468 /* PlaceCSV.swift */,
+				8660F961496DD678B0B89705 /* Route.swift */,
+				B1DE69B8228B509EF489A4F3 /* TripPlanner.swift */,
+				98E105BE2295E4A9838C9F3F /* WeeklyHours.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		75785931B47792F89A5F5FE8 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				64BA512C1CE0D2823DBC7FE1 /* flatiron-to-battery.gpx */,
+				FD034246E948AA684D9EFDAE /* places.csv */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		898F34B8C8D32EEA21685975 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C47A70E5C71986FFD0279BE5 /* RouteStops.app */,
+				020CC806B42C03D01179E90B /* RouteStopsTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B5C797CEB6D9779E71980206 /* RouteStops */ = {
+			isa = PBXGroup;
+			children = (
+				C2418BE08A1668160D7C91C5 /* Info.plist */,
+				A6A7FEC65A94D4D3A2BFD0D2 /* RouteStopsApp.swift */,
+				4A42027F3E7D5D293AFE05EE /* Model */,
+				75785931B47792F89A5F5FE8 /* Resources */,
+				1B3DA1241210F04238A7C86B /* Services */,
+				260E6754AED184D4238701A5 /* Views */,
+			);
+			path = RouteStops;
+			sourceTree = "<group>";
+		};
+		BD2ED2D743F1CEFD11A2A1FC = {
+			isa = PBXGroup;
+			children = (
+				B5C797CEB6D9779E71980206 /* RouteStops */,
+				D6D2FEF9B12DE436529174BA /* RouteStopsTests */,
+				898F34B8C8D32EEA21685975 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D6D2FEF9B12DE436529174BA /* RouteStopsTests */ = {
+			isa = PBXGroup;
+			children = (
+				C54DA6D3973EB90CF925EFF8 /* ModelTests.swift */,
+			);
+			path = RouteStopsTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B7C206F5D7E74EBDC9090CB9 /* RouteStops */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56398923D781B40F85E2700F /* Build configuration list for PBXNativeTarget "RouteStops" */;
+			buildPhases = (
+				A58205FBFF6A2EE846C0C4E4 /* Sources */,
+				F7460CEF9F155C15BE2FE4AF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RouteStops;
+			productName = RouteStops;
+			productReference = C47A70E5C71986FFD0279BE5 /* RouteStops.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F4EDB572A29B262A8A3610AF /* RouteStopsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB3D1DFEDE3BA7B5C774DA9F /* Build configuration list for PBXNativeTarget "RouteStopsTests" */;
+			buildPhases = (
+				6317358DFFCA7E1AF244BA6C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6F754652561BD58B07A55DF4 /* PBXTargetDependency */,
+			);
+			name = RouteStopsTests;
+			productName = RouteStopsTests;
+			productReference = 020CC806B42C03D01179E90B /* RouteStopsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E63AF2521F8DC4C9E1A2995B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					B7C206F5D7E74EBDC9090CB9 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9141C19F1FFE115EF2F4A16B /* Build configuration list for PBXProject "RouteStops" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BD2ED2D743F1CEFD11A2A1FC;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B7C206F5D7E74EBDC9090CB9 /* RouteStops */,
+				F4EDB572A29B262A8A3610AF /* RouteStopsTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F7460CEF9F155C15BE2FE4AF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A5056FBDF430DB000D10707 /* flatiron-to-battery.gpx in Resources */,
+				6D088AAE0A3D12DA795047ED /* places.csv in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6317358DFFCA7E1AF244BA6C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				08646421F8F9BF50FDBDE36A /* ModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A58205FBFF6A2EE846C0C4E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7FCB9EF3F353E6202A31FA84 /* ItineraryView.swift in Sources */,
+				7C7ADFC7C3DE27FF45158A7F /* LocationProvider.swift in Sources */,
+				CE9CD18ACD00A8A80D30583E /* NearbyView.swift in Sources */,
+				B32B7BBD640862BD92778D32 /* NudgeScheduler.swift in Sources */,
+				E6CABB21660AD0084A72C5B9 /* Nudges.swift in Sources */,
+				34E6623D17D2D1625EABF6A6 /* NudgesView.swift in Sources */,
+				9469D564E7D518293AF24C80 /* Place.swift in Sources */,
+				95765ED2100050FECD03C91A /* PlaceCSV.swift in Sources */,
+				EC504FB8829D49D329244709 /* Route.swift in Sources */,
+				4443BEABADADB988F57B9607 /* RouteStopsApp.swift in Sources */,
+				1529C91E4C3D0A15242D7442 /* RouteView.swift in Sources */,
+				A6FFE71A3D91C2987C4BC529 /* Style.swift in Sources */,
+				6BFA441E8377334C358A2D1D /* TripPlanner.swift in Sources */,
+				E4AED73B01D431594FC5EFE7 /* WeeklyHours.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6F754652561BD58B07A55DF4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B7C206F5D7E74EBDC9090CB9 /* RouteStops */;
+			targetProxy = 014E8FA8C792227A95FD22CB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		270E966E1C06EC1B48F4D212 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = RouteStops/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.routestops;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C137F5BB10D47B4788F549B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DDF53FD75BE445AB5530148E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.routestops.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RouteStops.app/RouteStops";
+			};
+			name = Release;
+		};
+		EF9CBB0D275B0BCA86B706A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.routestops.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RouteStops.app/RouteStops";
+			};
+			name = Debug;
+		};
+		F1246CB1C4885D54C22895AD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = RouteStops/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.routestops;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F39771C1442905B65B90F7AD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		56398923D781B40F85E2700F /* Build configuration list for PBXNativeTarget "RouteStops" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1246CB1C4885D54C22895AD /* Debug */,
+				270E966E1C06EC1B48F4D212 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9141C19F1FFE115EF2F4A16B /* Build configuration list for PBXProject "RouteStops" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F39771C1442905B65B90F7AD /* Debug */,
+				C137F5BB10D47B4788F549B2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DB3D1DFEDE3BA7B5C774DA9F /* Build configuration list for PBXNativeTarget "RouteStopsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EF9CBB0D275B0BCA86B706A0 /* Debug */,
+				DDF53FD75BE445AB5530148E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E63AF2521F8DC4C9E1A2995B /* Project object */;
+}
