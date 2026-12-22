@@ -1,6 +1,6 @@
 # Detour: iOS prototype
 
-Detour is a SwiftUI app for finding good places to stop along a bike or walking route in NYC, plus nudges for good places near you. It's the iOS version of the NYC Places of Interest project. It runs entirely on the device with bundled data: no API keys, no backend, no texting.
+Detour is a SwiftUI app for finding good places to stop along a bike or walking route in NYC, plus nudges for good places near you. It runs entirely on the device with bundled data: no API keys, no backend, no texting.
 
 <p align="center">
   <img src="docs/demo.gif" width="280" alt="Picking a coffee stop on the fan, adding it, and riding to it">
@@ -29,14 +29,14 @@ The project file is generated from `project.yml` with [XcodeGen](https://github.
 
 ## What it does
 
-| Tab | Project idea | What you can try |
+| Tab | Idea | What you can try |
 |---|---|---|
-| **Route** | 1. Stops along a route | The "Fan into ride" design. The app opens on a fan of six category buttons around your thumb, each with a count; "All" shows everything. Picking one flies the buttons to a row at the top and slides up a sheet with the best three places, lettered to match the pins. The bar at the bottom of the sheet picks how far off your route a stop may be (1 to 20 min); tap **Add** (it shows the minutes it adds), then **Go**, and the bar becomes the ride's progress line. With no route, the bar sets how many minutes from you, and each place has **Go**, which routes there and starts the ride. A Bike / Walk switch sits at the top. Where to? searches any destination from your live location, and imports GPX or the demo route. **Riding:** the map turns dark and frames the current leg, and the sheet counts down to the next stop ("8 min left"), with "I'm here", "Leave by 9:30" / "Keep riding" at a stop, and "You made it" at the end. "+" mid-ride reopens the fan with only places still ahead. Demo and GPX routes play back sped up; live routes follow your location. |
+| **Route** | Stops along a route | The app opens on a fan of six category buttons around your thumb, each with a count; "All" shows everything. Picking one flies the buttons to a row at the top and slides up a sheet with the best three places, lettered to match the pins. The bar at the bottom of the sheet picks how far off your route a stop may be (1 to 20 min); tap **Add** (it shows the minutes it adds), then **Go**, and the bar becomes the ride's progress line. With no route, the bar sets how many minutes from you, and each place has **Go**, which routes there and starts the ride. A Bike / Walk switch sits at the top. Where to? searches any destination from your live location, and imports GPX or the demo route. **Riding:** the map turns dark and frames the current leg, and the sheet counts down to the next stop ("8 min left"), with "I'm here", "Leave by 9:30" / "Keep riding" at a stop, and "You made it" at the end. "+" mid-ride reopens the fan with only places still ahead. Demo and GPX routes play back sped up; live routes follow your location. |
 | (trip details) | Google My Maps view | Once a route has stops, tap the list button next to **Go** to set the start time, change how long you stay at each stop, and **Export to My Maps**: a `.kml` with one layer per category plus the route, ready for Google My Maps. |
-| **Nearby** | 2. Saved-place nudges | Good places that are open now and within N minutes, with saved places (♥) ranked first. Swipe a row, or use the bell, to get a test notification ("Cycle 6 min and get the chocolate chip walnut cookie at Levain."). |
-| **Nudges** | 3. Timed nudges | The 8:30, 3:00 and 9:30 windows from the notes. Schedules a week of local notifications, with a different open place for each window. It's the push version of the Twilio texts. |
+| **Nearby** | Saved-place nudges | Good places that are open now and within N minutes, with saved places (♥) ranked first. Swipe a row, or use the bell, to get a test notification ("Cycle 6 min and get the chocolate chip walnut cookie at Levain."). |
+| **Nudges** | Timed nudges | Morning (8:30), afternoon (3:00) and evening (9:30) windows. Schedules a week of local notifications, with a different open place for each window. |
 
-The "good place" rule follows the project notes: 4.5★ or higher and 100+ reviews, open when you'd arrive. Bathrooms skip the rating rule, and so do places from your own saved lists, which also show as saved (♥) and rank first in Nearby.
+The "good place" rule: 4.5★ or higher and 100+ reviews, open when you'd arrive. Bathrooms skip the rating rule, and so do places from my own saved lists, which also show as saved (♥) and rank first in Nearby.
 
 ## Code tour
 
@@ -58,14 +58,15 @@ RouteStops/
     NudgeScheduler.swift     UserNotifications: test nudge, a week of window nudges
   Views/                     SwiftUI + MapKit for SwiftUI (Map, Marker, Annotation, MapPolyline)
   Resources/
-    places.csv               42 places: places-v1.csv plus the places found along the demo route (Google Places data, Dec 2026)
-    saved-places.csv         335 restaurants and cafes from Pushpal's Google Maps saved lists
+    places.csv               42 hand-picked places plus the places found along the demo route (Google Places data, Dec 2026)
+    saved-places.csv         335 restaurants and cafes from my Google Maps saved lists
     flatiron-to-battery.gpx  Demo route
 saved-places/                Google Takeout export of the saved lists (input)
 tools/import_saved_places.py Matches each saved place with the Places API and writes saved-places.csv
 ```
 
-Things worth pointing to in an interview:
+## Technical highlights
+
 - **Observation framework** (`@Observable`, `@Bindable`) for app state, with the logic kept in plain Swift types so it can be unit tested without the UI.
 - **MapKit for SwiftUI**: lettered pins synced with the plan sheet's options, route legs drawn in three states while riding (done, current, ahead), and a dark map style for the ride.
 - **One screen that changes** instead of pushed pages: `matchedGeometryEffect` flies the fan's buttons into the chip row, with Reduce Motion respected throughout.
