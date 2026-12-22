@@ -289,8 +289,11 @@ struct RouteView: View {
                     Text(fanSubtitle)
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Palette.onInk)
-                    if !planner.isRiding {
-                        whereToPill(onInk: true)
+                    HStack(spacing: 8) {
+                        if !planner.isRiding {
+                            whereToPill(onInk: true)
+                        }
+                        modeToggle
                     }
                 }
                 .padding(.horizontal, 24)
@@ -442,19 +445,9 @@ struct RouteView: View {
         .padding(.horizontal, 12)
     }
 
+    /// Both choices always visible; the one you're using is filled green.
     private var modeToggle: some View {
-        Button {
-            withAnimation(motion) { planner.mode = planner.mode == .bike ? .walk : .bike }
-        } label: {
-            Image(systemName: planner.mode.symbol)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(Palette.green)
-                .frame(width: 48, height: 44)
-                .background(Capsule().fill(.white))
-                .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(planner.mode == .bike ? "By bike. Switch to walking" : "On foot. Switch to biking")
+        ModeSwitch(mode: planner.mode, motion: motion) { planner.mode = $0 }
     }
 
     private func whereToPill(onInk: Bool) -> some View {
@@ -538,6 +531,13 @@ struct RouteView: View {
                 }
             }
 
+            MinutesChips(minutes: planner.maxMinutes,
+                         label: planner.route == nil ? "Up to" : "Off route",
+                         motion: motion) { minutes in
+                planner.maxMinutes = minutes
+                selection = nil
+            }
+
             if options.isEmpty {
                 Text(planner.isRiding ? "None left on this ride." : "Nothing here yet. Try another kind of stop, or a longer time.")
                     .font(.system(size: 15, weight: .semibold))
@@ -591,24 +591,6 @@ struct RouteView: View {
                     Spacer()
                     Text("\(route.name.replacingOccurrences(of: "To ", with: "")), \(planner.finishTime?.shortTime ?? "")")
                         .lineLimit(1)
-                }
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Palette.muted)
-            }
-        } else if planner.route == nil {
-            VStack(spacing: 2) {
-                Slider(value: Binding(get: { Double(planner.maxMinutes) },
-                                      set: { planner.maxMinutes = Int($0.rounded()) }),
-                       in: 1...15, step: 1)
-                    .tint(Palette.green)
-                    .accessibilityLabel("Minutes you're willing to travel")
-                    .accessibilityValue("\(planner.maxMinutes) minutes")
-                HStack {
-                    Text("1 min")
-                    Spacer()
-                    Text("Up to \(planner.maxMinutes) min \(planner.mode == .bike ? "by bike" : "on foot")")
-                    Spacer()
-                    Text("15 min")
                 }
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Palette.muted)
@@ -875,6 +857,84 @@ struct RouteView: View {
 }
 
 // MARK: - Pieces
+
+/// Bike | Walk, with the current choice filled.
+private struct ModeSwitch: View {
+    let mode: TravelMode
+    let motion: Animation?
+    let onChange: (TravelMode) -> Void
+    @Namespace private var selection
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(TravelMode.allCases) { option in
+                let on = option == mode
+                Button {
+                    withAnimation(motion) { onChange(option) }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: option.symbol)
+                        Text(option.title)
+                    }
+                    .font(.system(size: 15, weight: .heavy))
+                    .foregroundStyle(on ? Color.white : Palette.muted)
+                    .padding(.horizontal, 12)
+                    .frame(height: 38)
+                    .background {
+                        if on {
+                            Capsule().fill(Palette.green).matchedGeometryEffect(id: "on", in: selection)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option == .bike ? "Bike" : "Walk")
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Capsule().fill(.white))
+        .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
+    }
+}
+
+/// "Off route  1  2  3  5  10  15 min": how far you'll go for this stop. Shown every time you pick one.
+private struct MinutesChips: View {
+    let minutes: Int
+    let label: String
+    let motion: Animation?
+    let onChange: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(label)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Palette.muted)
+                .fixedSize()
+            ForEach(TripPlanner.minuteChoices, id: \.self) { choice in
+                let on = choice == minutes
+                Button {
+                    withAnimation(motion) { onChange(choice) }
+                } label: {
+                    Text("\(choice)")
+                        .font(.system(size: 15, weight: .heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(on ? Color.white : Palette.ink)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 34)
+                        .background(Capsule().fill(on ? Palette.green : Palette.paper))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(choice) minutes")
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+            Text("min")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Palette.muted)
+                .fixedSize()
+        }
+    }
+}
 
 /// Huge yellow number with its unit, like "8 min left".
 private struct BigNumber: View {
