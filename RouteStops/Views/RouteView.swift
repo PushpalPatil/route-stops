@@ -9,6 +9,8 @@ struct RouteView: View {
     @State private var showingImporter = false
     @State private var showingItinerary = false
     @State private var isDropTargeted = false
+    /// The region on screen, kept up to date so the zoom buttons know what to scale.
+    @State private var visibleRegion: MKCoordinateRegion?
 
     var body: some View {
         @Bindable var planner = planner
@@ -21,6 +23,10 @@ struct RouteView: View {
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     bottomPanel(candidates: candidates)
+                }
+                .overlay(alignment: .trailing) {
+                    zoomButtons
+                        .padding(.trailing, 10)
                 }
                 .navigationTitle(planner.route?.name ?? "Route")
                 .navigationBarTitleDisplayMode(.inline)
@@ -93,6 +99,42 @@ struct RouteView: View {
         .mapControls {
             MapUserLocationButton()
             MapCompass()
+            MapScaleView()
+        }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            visibleRegion = context.region
+        }
+    }
+
+    // MARK: Zoom
+
+    /// Pinch and double-tap zoom work too; these buttons make it easy in the simulator and one-handed.
+    private var zoomButtons: some View {
+        VStack(spacing: 0) {
+            Button { zoom(by: 0.5) } label: {
+                Image(systemName: "plus").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Zoom in")
+            Divider().frame(width: 44)
+            Button { zoom(by: 2) } label: {
+                Image(systemName: "minus").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Zoom out")
+        }
+        .font(.title3.weight(.semibold))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+    }
+
+    /// factor < 1 zooms in, > 1 zooms out. Clamped between about a block and the whole city.
+    private func zoom(by factor: Double) {
+        guard let region = visibleRegion else { return }
+        let latDelta = min(max(region.span.latitudeDelta * factor, 0.002), 1.5)
+        let lngDelta = min(max(region.span.longitudeDelta * factor, 0.002), 1.5)
+        withAnimation(.easeInOut(duration: 0.3)) {
+            camera = .region(MKCoordinateRegion(
+                center: region.center,
+                span: MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: lngDelta)))
         }
     }
 
