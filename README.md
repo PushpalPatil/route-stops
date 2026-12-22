@@ -32,7 +32,7 @@ The project file is generated from `project.yml` with [XcodeGen](https://github.
 | Tab | Project idea | What you can try |
 |---|---|---|
 | **Route** | 1. Stops along a route | The "Fan into ride" design. The app opens on a fan of six category buttons around your thumb, each with a count; "All" shows everything. Picking one flies the buttons to a row at the top and slides up a sheet with the best three places, lettered to match the pins. The bar at the bottom of the sheet picks how far off your route a stop may be (1 to 20 min); tap **Add** (it shows the minutes it adds), then **Go**, and the bar becomes the ride's progress line. With no route, the bar sets how many minutes from you, and each place has **Go**, which routes there and starts the ride. A Bike / Walk switch sits at the top. Where to? searches any destination from your live location, and imports GPX or the demo route. **Riding:** the map turns dark and frames the current leg, and the sheet counts down to the next stop ("8 min left"), with "I'm here", "Leave by 9:30" / "Keep riding" at a stop, and "You made it" at the end. "+" mid-ride reopens the fan with only places still ahead. Demo and GPX routes play back sped up; live routes follow your location. |
-| (trip sheet) | Google My Maps view | Tap the trip bar to set the start time, change how long you stay at each stop, and **Export to My Maps**: a `.kml` with one layer per category plus the route, ready for Google My Maps. |
+| (trip details) | Google My Maps view | Once a route has stops, tap the list button next to **Go** to set the start time, change how long you stay at each stop, and **Export to My Maps**: a `.kml` with one layer per category plus the route, ready for Google My Maps. |
 | **Nearby** | 2. Saved-place nudges | Good places that are open now and within N minutes, with saved places (♥) ranked first. Swipe a row, or use the bell, to get a test notification ("Cycle 6 min and get the chocolate chip walnut cookie at Levain."). |
 | **Nudges** | 3. Timed nudges | The 8:30, 3:00 and 9:30 windows from the notes. Schedules a week of local notifications, with a different open place for each window. It's the push version of the Twilio texts. |
 
@@ -67,17 +67,19 @@ tools/import_saved_places.py Matches each saved place with the Places API and wr
 
 Things worth pointing to in an interview:
 - **Observation framework** (`@Observable`, `@Bindable`) for app state, with the logic kept in plain Swift types so it can be unit tested without the UI.
-- **MapKit for SwiftUI** with map selection synced to a horizontal card carousel.
-- **Transferable** drag and drop (cards onto the trip bar) and a `FileRepresentation` that exports KML through the share sheet.
+- **MapKit for SwiftUI**: lettered pins synced with the plan sheet's options, route legs drawn in three states while riding (done, current, ahead), and a dark map style for the ride.
+- **One screen that changes** instead of pushed pages: `matchedGeometryEffect` flies the fan's buttons into the chip row, with Reduce Motion respected throughout.
+- **Live routing**: `MKLocalSearchCompleter` for "Where to?" and `MKDirections` cycling routes, falling back to walking.
+- **Transferable** with a `FileRepresentation` that exports KML through the share sheet.
 - **Privacy by design**: "when in use" location at block-level accuracy, nudges are local notifications, nothing leaves the phone.
 
 ## Status and next steps
 
-The code was written without a Mac. The `Model/` layer has been compiled with Swift 6.0.3 (Swift 5 language mode) and checked against the bundled data: all six categories find places along the demo route, and hours that run past midnight work. The SwiftUI, MapKit and notification code **hasn't been compiled yet**, so expect a few small fixes on the first build in Xcode. The unit tests type-check too.
+The app builds and runs in Xcode (iOS 17+), and the demo above is a recording from the iPhone 17 Pro simulator. The `Model/` layer is plain Swift covered by XCTest unit tests (hours, CSV, routes, ETAs, the minutes filter, pin layout and the ride flow).
 
 Good next steps:
-1. More tests, for `NudgePicker` and the GPX parser.
-2. Screenshots or a 30-second screen recording for the portfolio.
-3. Live data: call the Places API (New) through a small proxy so the key isn't in the app.
-4. Region monitoring (`CLMonitor`) for real "you're near a saved place" nudges.
+1. More tests, for `NudgePicker` and the GPX parser, plus UI tests for the plan-to-ride flow.
+2. Live data: call the Places API (New) through a small proxy so the key isn't in the app.
+3. Region monitoring (`CLMonitor`) for real "you're near a saved place" nudges.
+4. Rebuild the route when you switch between bike and walk on a live route (today only the times update).
 5. Plain-English or voice requests ("coffee in about an hour, then lunch near the water").
