@@ -100,7 +100,6 @@ final class TripPlanner {
         guard offRoute < 300, along > progressAlong - 100 else { return }
         progressAlong = along
         startTime = now
-        stops.removeAll { $0.along < along - 50 }
     }
 
     func loadDemoRoute(bundle: Bundle = .main) {
@@ -172,14 +171,17 @@ final class TripPlanner {
             .sorted { $0.along < $1.along }
     }
 
+    /// The selected category, or every category ("All") when none is selected.
     var visibleCandidates: [Candidate] {
-        selectedCategory.map { candidates(for: $0) } ?? []
+        if let selectedCategory { return candidates(for: selectedCategory) }
+        return PlaceCategory.allCases.flatMap { candidates(for: $0) }.sorted { $0.along < $1.along }
     }
 
     /// Arrival time at a point `along` metres into the route, including time spent at earlier stops.
     func eta(along: Double, offRoute: Double = 0, excluding placeID: String? = nil) -> Date {
         var seconds = (max(0, along - progressAlong) + offRoute) / mode.speed
-        for stop in stops where stop.along < along && stop.along >= progressAlong && stop.id != placeID {
+        for stop in stops where stop.along < along && stop.along >= progressAlong - 50
+            && stop.id != placeID && !visitedStopIDs.contains(stop.id) {
             seconds += stop.dwell + 2 * stop.offRoute / mode.speed
         }
         return startTime.addingTimeInterval(seconds)
@@ -231,5 +233,125 @@ final class TripPlanner {
         let cal = WeeklyHours.calendar
         let today = cal.date(bySettingHour: hour, minute: 0, second: 0, of: now) ?? now
         return today > now ? today : cal.date(byAdding: .day, value: 1, to: today) ?? today
+    }
+
+    // MARK: Ride (the journey after Go)
+
+    enum RidePhase: Equatable {
+        case riding, atStop, finished
+    }
+
+    /// Where the rider is heading next: an unvisited stop, or the end of the route.
+    struct RideTarget: Equatable {
+        let name: String
+        let along: Double
+        let offRoute: Double
+        let stop: Stop?
+        var isFinish: Bool { stop == nil }
+    }
+
+    private(set) var isRiding = false
+    private(set) var ridePhase: RidePhase = .riding
+    /// Stops already reached. Kept, so the trip still shows them checked and counts them at the end.
+    private(set) var visitedStopIDs: Set<String> = []
+    private(set) var rideStartedAt: Date?
+    private(set) var arrivedAt: Date?
+    private(set) var finishedAt: Date?
+
+    func startRide(now: Date = Date()) {
+        guard route != nil else { return }
+        isRiding = true
+        ridePhase = .riding
+        visitedStopIDs = []
+        arrivedAt = nil
+        finishedAt = nil
+        rideStartedAt = now
+        startTime = now
+    }
+
+    /// After a mid-ride "+": back to riding from where you are, keeping what you've visited.
+    func resumeRide(now: Date = Date()) {
+        guard isRiding else { return }
+        if ridePhase == .finished { ridePhase = .riding }
+        startTime = now
+    }
+
+    /// Ends the ride and returns to planning, with the same route and stops.
+    func endRide() {
+        isRiding = false
+        ridePhase = .riding
+        visitedStopIDs = []
+        arrivedAt = nil
+        finishedAt = nil
+        rideStartedAt = nil
+        if !isLive { progressAlong = 0 }
+    }
+
+    var rideTarget: RideTarget? {
+        guard let route else { return nil }
+        if let stop = stops.first(where: { !visitedStopIDs.contains($0.id) }) {
+            return RideTarget(name: stop.place.name, along: stop.along, offRoute: stop.offRoute, stop: stop)
+        }
+        return RideTarget(name: route.end == nil ? "Finish" : route.name.replacingOccurrences(of: "To ", with: ""),
+                          along: route.length, offRoute: 0, stop: nil)
+    }
+
+    /// The stop after the current target, for "then X".
+    var stopAfterTarget: Stop? {
+        let unvisited = stops.filter { !visitedStopIDs.contains($0.id) }
+        return unvisited.count > 1 ? unvisited[1] : nil
+    }
+
+    func arrival(at target: RideTarget) -> Date {
+        if let stop = target.stop { return eta(for: stop) }
+        return eta(along: target.along + 1)
+    }
+
+    /// Whole minutes until the next target, never below 0.
+    func minutesLeft(now: Date = Date()) -> Int {
+        guard let target = rideTarget else { return 0 }
+        return max(0, Int((arrival(at: target).timeIntervalSince(now) / 60).rounded(.up)))
+    }
+
+    /// "I'm here": arrive at the next stop, or finish.
+    func arriveAtTarget(now: Date = Date()) {
+        guard isRiding, let target = rideTarget else { return }
+        progressAlong = max(progressAlong, target.along)
+        if target.isFinish {
+            ridePhase = .finished
+            finishedAt = now
+        } else {
+            ridePhase = .atStop
+            arrivedAt = now
+        }
+    }
+
+    var leaveBy: Date? {
+        guard ridePhase == .atStop, let arrivedAt, let stop = rideTarget?.stop else { return nil }
+        return arrivedAt.addingTimeInterval(stop.dwell)
+    }
+
+    /// Leave the stop you're at and start the next leg.
+    func keepRiding(now: Date = Date()) {
+        guard ridePhase == .atStop, let stop = rideTarget?.stop else { return }
+        visitedStopIDs.insert(stop.id)
+        arrivedAt = nil
+        ridePhase = .riding
+        startTime = now
+    }
+
+    /// Demo playback for routes that aren't live (the demo and imported GPX): move along the route,
+    /// holding about a minute short of the next target until the rider taps "I'm here".
+    func simulateRide(seconds: TimeInterval, speedup: Double = 40, now: Date = Date()) {
+        guard isRiding, !isLive, ridePhase == .riding, let target = rideTarget else { return }
+        let hold = max(progressAlong, target.along - mode.speed * 45)
+        progressAlong = min(progressAlong + mode.speed * seconds * speedup, hold)
+        startTime = now
+    }
+
+    /// 0...1 along the route, for the progress line.
+    var rideFraction: Double {
+        guard let length = route?.length, length > 0 else { return 0 }
+        return min(1, max(0, progressAlong / length))
     }
 }

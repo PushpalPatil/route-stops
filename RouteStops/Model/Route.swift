@@ -24,6 +24,30 @@ struct Route: Equatable {
     var start: GeoPoint? { points.first }
     var end: GeoPoint? { points.last }
 
+    /// The point `along` metres from the start.
+    func point(at along: Double) -> GeoPoint {
+        guard let first = points.first else { return GeoPoint(lat: 0, lng: 0) }
+        if along <= 0 { return first }
+        for i in 1..<points.count where cumulative[i] >= along {
+            let seg = cumulative[i] - cumulative[i - 1]
+            let t = seg > 0 ? (along - cumulative[i - 1]) / seg : 0
+            let a = points[i - 1], b = points[i]
+            return GeoPoint(lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t)
+        }
+        return points.last ?? first
+    }
+
+    /// The part of the route between two distances, for drawing a leg.
+    func points(from start: Double, to end: Double) -> [GeoPoint] {
+        guard end > start, points.count > 1 else { return [] }
+        var result = [point(at: start)]
+        for i in points.indices where cumulative[i] > start && cumulative[i] < end {
+            result.append(points[i])
+        }
+        result.append(point(at: end))
+        return result
+    }
+
     /// Distance from `p` to the closest point on the route, and how far along the route that is.
     func project(_ p: GeoPoint) -> (offRoute: Double, along: Double) {
         guard points.count > 1 else {
@@ -131,17 +155,21 @@ enum PinLayout {
         var clusters: [PinCluster] = []
     }
 
-    /// The best few places by rating, your saves, whether there's a reason to go, and closeness.
-    static func topPicks(_ items: [Candidate], saved: Set<String>, count: Int = 5) -> Set<String> {
-        let scored = items.map { c -> (id: String, score: Double) in
+    /// Best first: rating, your saves, whether there's a reason to go, open when you'd arrive, and closeness.
+    static func ranked(_ items: [Candidate], saved: Set<String>) -> [Candidate] {
+        func score(_ c: Candidate) -> Double {
             var s = (c.place.rating ?? 4.0) * 10
             if saved.contains(c.id) { s += 8 }
             if !c.place.why.isEmpty { s += 3 }
             if c.openAtETA == false { s -= 30 }
-            s -= Double(c.minutes)
-            return (c.id, s)
+            return s - Double(c.minutes)
         }
-        return Set(scored.sorted { $0.score > $1.score }.prefix(count).map(\.id))
+        return items.map { ($0, score($0)) }.sorted { $0.1 > $1.1 }.map { $0.0 }
+    }
+
+    /// The ids of the best few places.
+    static func topPicks(_ items: [Candidate], saved: Set<String>, count: Int = 5) -> Set<String> {
+        Set(ranked(items, saved: saved).prefix(count).map(\.id))
     }
 
     /// `cellLat`/`cellLng` are the grid size in degrees; 0 turns clustering off.

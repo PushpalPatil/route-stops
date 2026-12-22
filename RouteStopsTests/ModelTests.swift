@@ -119,6 +119,51 @@ final class ModelTests: XCTestCase {
         XCTAssertNil(place("174 5th Ave").neighborhood)
     }
 
+    func testRideVisitsStopsInOrderAndFinishes() throws {
+        let planner = TripPlanner()
+        planner.loadBundledData()
+        planner.loadDemoRoute()
+        let coffee = try XCTUnwrap(planner.candidates(for: .coffee).first)
+        let food = try XCTUnwrap(planner.candidates(for: .food).last)
+        planner.addStop(placeID: coffee.id)
+        planner.addStop(placeID: food.id)
+
+        var now = Date()
+        planner.startRide(now: now)
+        XCTAssertEqual(planner.rideTarget?.stop?.id, planner.stops.first?.id)
+        // Demo playback holds short of the stop until "I'm here".
+        for _ in 0..<600 { now += 0.1; planner.simulateRide(seconds: 0.1, now: now) }
+        XCTAssertEqual(planner.ridePhase, .riding)
+        planner.arriveAtTarget(now: now)
+        XCTAssertEqual(planner.ridePhase, .atStop)
+        XCTAssertEqual(planner.leaveBy, now.addingTimeInterval(planner.stops[0].dwell))
+        planner.keepRiding(now: now)
+        XCTAssertEqual(planner.visitedStopIDs.count, 1)
+        XCTAssertEqual(planner.stops.count, 2, "visited stops are kept")
+        XCTAssertEqual(planner.rideTarget?.stop?.id, planner.stops[1].id)
+
+        planner.arriveAtTarget(now: now)
+        planner.keepRiding(now: now)
+        XCTAssertTrue(planner.rideTarget?.isFinish == true)
+        planner.arriveAtTarget(now: now)
+        XCTAssertEqual(planner.ridePhase, .finished)
+        XCTAssertEqual(planner.rideFraction, 1, accuracy: 0.001)
+
+        planner.endRide()
+        XCTAssertFalse(planner.isRiding)
+        XCTAssertTrue(planner.visitedStopIDs.isEmpty)
+    }
+
+    func testRoutePointsBetweenDistances() throws {
+        let planner = TripPlanner()
+        planner.loadDemoRoute()
+        let route = try XCTUnwrap(planner.route)
+        let leg = route.points(from: 100, to: 2_000)
+        XCTAssertGreaterThanOrEqual(leg.count, 2)
+        XCTAssertEqual(route.point(at: route.length), route.points.last)
+        XCTAssertEqual(route.point(at: 0), route.points.first)
+    }
+
     func testQualityBarSkipsBathrooms() {
         let hours = WeeklyHours("Open 24 hours")
         let low = Place(id: "1", name: "Cafe", address: "", category: .coffee, why: "", hours: hours,

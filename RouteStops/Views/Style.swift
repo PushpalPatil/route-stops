@@ -1,17 +1,43 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+/// Colors from the "Fan into ride" design. Green is the route and "add/go", yellow is you and time,
+/// ink is riding. Category colors stay on icons and pins.
+enum Palette {
+    static let ink = Color(hex: 0x10201A)
+    static let paper = Color(hex: 0xF4F7F5)
+    static let green = Color(hex: 0x00704A)
+    static let yellow = Color(hex: 0xFFC627)
+    static let muted = Color(hex: 0x4C5C55)
+    static let line = Color(hex: 0xD5DEDA)
+    static let darkButton = Color(hex: 0x2C4338)
+    static let emptyLine = Color(hex: 0x3A5548)
+    static let onInk = Color(hex: 0xC3D2CA)
+    static let ridden = Color(hex: 0x806A2A)
+}
+
 extension PlaceCategory {
     var color: Color {
         switch self {
-        case .coffee: return .brown
-        case .food: return .orange
-        case .dessert: return .pink
-        case .viewpoint: return .yellow
-        case .sights: return .green
-        case .bathroom: return .blue
+        case .coffee: return Color(hex: 0x7A4526)
+        case .food: return Color(hex: 0xC2410C)
+        case .dessert: return Color(hex: 0xBE185D)
+        case .viewpoint: return Color(hex: 0x0E7490)
+        case .sights: return Color(hex: 0x6D28D9)
+        case .bathroom: return Color(hex: 0x1E40AF)
         }
     }
+
+    /// Fits the fan buttons and the filter row.
+    var shortTitle: String { self == .bathroom ? "WC" : title }
 }
 
 extension UTType {

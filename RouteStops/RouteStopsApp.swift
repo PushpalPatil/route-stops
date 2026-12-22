@@ -46,6 +46,7 @@ struct ContentView: View {
             NudgesView()
                 .tabItem { Label("Nudges", systemImage: "bell.badge.fill") }
         }
+        .tint(Palette.green)
         .alert("Something went wrong", isPresented: Binding(
             get: { planner.loadError != nil },
             set: { if !$0 { planner.loadError = nil } }
