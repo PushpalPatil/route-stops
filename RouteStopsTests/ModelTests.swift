@@ -32,6 +32,7 @@ final class ModelTests: XCTestCase {
     func testBundledDataFindsEveryCategoryAlongTheDemoRoute() {
         let planner = TripPlanner()
         planner.loadBundledData()
+        planner.loadDemoRoute()
         XCTAssertNil(planner.loadError)
         XCTAssertGreaterThan(planner.places.count, 300)
         XCTAssertGreaterThan(planner.savedPlaceIDs.count, 300)
@@ -44,6 +45,7 @@ final class ModelTests: XCTestCase {
     func testStopsPushBackLaterETAs() throws {
         let planner = TripPlanner()
         planner.loadBundledData()
+        planner.loadDemoRoute()
         let route = try XCTUnwrap(planner.route)
         let before = planner.eta(along: route.length)
         let coffee = try XCTUnwrap(planner.candidates(for: .coffee).first)
@@ -56,6 +58,7 @@ final class ModelTests: XCTestCase {
     func testLiveRouteHidesPlacesBehindYou() throws {
         let planner = TripPlanner()
         planner.loadBundledData()
+        planner.loadDemoRoute()
         let demo = try XCTUnwrap(planner.route)
         planner.setLiveRoute(demo)
         XCTAssertTrue(planner.isLive)
@@ -68,6 +71,27 @@ final class ModelTests: XCTestCase {
         XCTAssertLessThan(ahead.count, allFood)
         XCTAssertTrue(ahead.allSatisfy { $0.along >= planner.progressAlong - 50 })
         XCTAssertTrue(ahead.allSatisfy { $0.eta >= planner.startTime })
+    }
+
+    func testMinutesFilterAroundYouAndAlongRoute() {
+        let planner = TripPlanner()
+        planner.loadBundledData()
+        XCTAssertNil(planner.route, "starts around you, with no route")
+        planner.maxMinutes = 2
+        let near = planner.candidates(for: .coffee)
+        planner.maxMinutes = 10
+        let far = planner.candidates(for: .coffee)
+        XCTAssertLessThanOrEqual(near.count, far.count)
+        XCTAssertTrue(far.allSatisfy { $0.minutes <= 10 && !$0.isAlongRoute })
+        XCTAssertEqual(far.map(\.along), far.map(\.along).sorted(), "closest first")
+
+        planner.loadDemoRoute()
+        planner.maxMinutes = 1
+        let tight = planner.candidates(for: .food)
+        planner.maxMinutes = 5
+        let loose = planner.candidates(for: .food)
+        XCTAssertLessThanOrEqual(tight.count, loose.count)
+        XCTAssertTrue(loose.allSatisfy { $0.isAlongRoute && $0.minutes <= 5 })
     }
 
     func testQualityBarSkipsBathrooms() {

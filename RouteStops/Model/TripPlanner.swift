@@ -1,16 +1,20 @@
 import Foundation
 import Observation
 
-/// A place near the route, with when you'd reach it.
+/// A place near the route (or near you, when there's no route), with when you'd reach it.
 struct Candidate: Identifiable, Hashable {
     let place: Place
-    /// Straight-line metres from the route to the place.
+    /// Straight-line metres from the route (or from you) to the place.
     let offRoute: Double
-    /// Metres from the route start to the point where you'd turn off.
+    /// Metres from the route start to the point where you'd turn off (or from you, when there's no route).
     let along: Double
     let eta: Date
     /// nil when the hours are unknown.
     let openAtETA: Bool?
+    /// Minutes off the route, or minutes away from you.
+    let minutes: Int
+    /// false when there's no route and the place is measured from your location.
+    let isAlongRoute: Bool
     var id: String { place.id }
 }
 
@@ -28,6 +32,13 @@ final class TripPlanner {
     private(set) var places: [Place] = []
     private(set) var route: Route?
     var mode: TravelMode = .bike
+    /// Show places up to this many minutes off the route, or away from you when there's no route.
+    var maxMinutes: Int = 3
+    static let minuteChoices = [1, 2, 3, 5, 10, 15]
+    /// 16 Madison Square West, the project's fixed start point, used until there's a location fix.
+    static let defaultOrigin = GeoPoint(lat: 40.7425, lng: -73.9895)
+    /// Where you are now (or the default start). Places are measured from here when there's no route.
+    var origin: GeoPoint = TripPlanner.defaultOrigin
     var startTime: Date = TripPlanner.nextMorning()
     var selectedCategory: PlaceCategory? = .coffee
     private(set) var stops: [Stop] = []
@@ -53,9 +64,6 @@ final class TripPlanner {
             // Restaurants and cafes from the user's Google Maps saved lists (tools/import_saved_places.py).
             if let url = bundle.url(forResource: "saved-places", withExtension: "csv") {
                 merge(saved: try PlaceCSV.parse(String(contentsOf: url, encoding: .utf8)))
-            }
-            if let url = bundle.url(forResource: "flatiron-to-battery", withExtension: "gpx") {
-                route = GPXParser.parse(try Data(contentsOf: url), fallbackName: "Flatiron to the Battery")
             }
         } catch {
             loadError = "Couldn't load the sample data: \(error.localizedDescription)"
@@ -105,6 +113,19 @@ final class TripPlanner {
         progressAlong = 0
     }
 
+    /// Back to "around you": no route, places measured from your location.
+    func clearRoute() {
+        route = nil
+        stops = []
+        isLive = false
+        progressAlong = 0
+    }
+
+    /// Straight-line radius you can cover in `maxMinutes`, for drawing the reach circle.
+    var reachRadius: Double {
+        Double(maxMinutes * 60) * mode.speed / 1.3
+    }
+
     func importRoute(from url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -123,22 +144,36 @@ final class TripPlanner {
     // MARK: Suggestions
 
     /// Places in `category` close to the route, in the order you'd pass them.
-    func candidates(for category: PlaceCategory) -> [Candidate] {
-        guard let route else { return [] }
-        return places
-            .filter { $0.category == category && $0.passesQualityBar }
+    /// With a route: places within `maxMinutes` of it, in the order you'll pass them.
+    /// Without one: places within `maxMinutes` of `origin`, closest first.
+    func candidates(for category: PlaceCategory, now: Date = Date()) -> [Candidate] {
+        let pool = places.filter { $0.category == category && $0.passesQualityBar }
+        guard let route else {
+            return pool
+                .compactMap { place -> Candidate? in
+                    let distance = Geo.distance(origin, place.location)
+                    let minutes = mode.minutes(forMetres: distance)
+                    guard minutes <= maxMinutes else { return nil }
+                    let arrival = now.addingTimeInterval(TimeInterval(minutes * 60))
+                    return Candidate(place: place, offRoute: distance, along: distance, eta: arrival,
+                                     openAtETA: place.hours.isOpen(at: arrival), minutes: minutes, isAlongRoute: false)
+                }
+                .sorted { $0.along < $1.along }
+        }
+        return pool
             .compactMap { place -> Candidate? in
                 let (offRoute, along) = route.project(place.location)
-                guard offRoute <= mode.maxDetour, along >= progressAlong - 50 else { return nil }
+                let minutes = mode.minutes(forMetres: offRoute)
+                guard minutes <= maxMinutes, along >= progressAlong - 50 else { return nil }
                 let arrival = eta(along: along, offRoute: offRoute, excluding: place.id)
-                return Candidate(place: place, offRoute: offRoute, along: along,
-                                 eta: arrival, openAtETA: place.hours.isOpen(at: arrival))
+                return Candidate(place: place, offRoute: offRoute, along: along, eta: arrival,
+                                 openAtETA: place.hours.isOpen(at: arrival), minutes: minutes, isAlongRoute: true)
             }
             .sorted { $0.along < $1.along }
     }
 
     var visibleCandidates: [Candidate] {
-        selectedCategory.map(candidates(for:)) ?? []
+        selectedCategory.map { candidates(for: $0) } ?? []
     }
 
     /// Arrival time at a point `along` metres into the route, including time spent at earlier stops.

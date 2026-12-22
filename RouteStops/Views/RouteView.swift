@@ -35,7 +35,7 @@ struct RouteView: View {
                     zoomButtons
                         .padding(.trailing, 10)
                 }
-                .navigationTitle(planner.route?.name ?? "Route")
+                .navigationTitle(planner.route?.name ?? "Around you")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
@@ -57,7 +57,6 @@ struct RouteView: View {
                 }
                 .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.gpxRoute, .xml]) { result in
                     if case .success(let url) = result {
-                        location.stopFollowing()
                         planner.importRoute(from: url)
                         selection = nil
                         camera = .automatic
@@ -65,9 +64,8 @@ struct RouteView: View {
                 }
                 .sheet(isPresented: $showingDestination) {
                     DestinationSearchView(
-                        onPick: { completion in Task { await buildRoute(to: completion) } },
+                        onPick: { completion in Task { await buildRoute(to: .search(completion)) } },
                         onDemo: {
-                            location.stopFollowing()
                             planner.loadDemoRoute()
                             selection = nil
                             camera = .automatic
@@ -75,8 +73,11 @@ struct RouteView: View {
                     )
                 }
                 .onChange(of: location.current) { _, newValue in
-                    if let newValue { planner.updateLivePosition(newValue) }
+                    guard let newValue else { return }
+                    planner.origin = newValue
+                    planner.updateLivePosition(newValue)
                 }
+                .onAppear { location.startFollowing() }
                 .sheet(isPresented: $showingItinerary) {
                     ItineraryView()
                         .presentationDetents([.medium, .large])
@@ -99,8 +100,8 @@ struct RouteView: View {
                         Image(systemName: planner.isLive ? "location.fill" : "magnifyingglass")
                             .foregroundStyle(planner.isLive ? Color.blue : Color.secondary)
                     }
-                    Text(planner.isLive ? (planner.route?.name ?? "Route") : "Where to?")
-                        .foregroundStyle(planner.isLive ? Color.primary : Color.secondary)
+                    Text(planner.route?.name ?? "Where to?")
+                        .foregroundStyle(planner.route == nil ? Color.secondary : Color.primary)
                         .lineLimit(1)
                     Spacer()
                     if planner.isLive, let finish = planner.finishTime {
@@ -109,12 +110,29 @@ struct RouteView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.leading, 12)
+                .padding(.trailing, planner.route == nil ? 12 : 40)
                 .padding(.vertical, 10)
                 .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.plain)
             .disabled(isRouting)
+            .overlay(alignment: .trailing) {
+                if planner.route != nil {
+                    Button {
+                        withAnimation { planner.clearRoute() }
+                        selection = nil
+                        camera = .automatic
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear route, show places around you")
+                }
+            }
 
             if let status = locationStatus {
                 Label(status, systemImage: "location.slash")
@@ -130,7 +148,7 @@ struct RouteView: View {
         if location.isDenied {
             return "Location is off for Route Stops. Turn it on in Settings to start from where you are."
         }
-        guard planner.isLive, location.current == nil else { return nil }
+        guard location.current == nil else { return nil }
         #if targetEnvironment(simulator)
         return "No location yet. In the Simulator, choose Features > Location > Custom Location."
         #else
@@ -139,13 +157,13 @@ struct RouteView: View {
     }
 
     @MainActor
-    private func buildRoute(to completion: MKLocalSearchCompletion) async {
+    private func buildRoute(to destination: LiveRouting.Destination) async {
         isRouting = true
         defer { isRouting = false }
         location.startFollowing()
         do {
             let route = try await LiveRouting.route(from: location.current, fallback: LocationProvider.home,
-                                                    to: completion, mode: planner.mode)
+                                                    to: destination, mode: planner.mode)
             planner.setLiveRoute(route)
             selection = nil
             camera = .automatic
@@ -161,8 +179,16 @@ struct RouteView: View {
         let ends = routeEnds
         let pins = candidates.filter { !planner.isStop($0.id) }
         let stops = Array(planner.stops.enumerated())
+        let reach = planner.route == nil ? [ReachCircle(center: planner.origin, radius: planner.reachRadius)] : []
 
         return Map(position: $camera, selection: $selection) {
+            // How far you can get in the chosen minutes, when there's no route.
+            ForEach(reach) { circle in
+                MapCircle(center: circle.center.coordinate, radius: circle.radius)
+                    .foregroundStyle(Color.blue.opacity(0.08))
+                    .stroke(Color.blue.opacity(0.35), lineWidth: 1)
+            }
+
             MapPolyline(coordinates: routeCoordinates)
                 .stroke(.blue.opacity(0.8), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
 
@@ -230,6 +256,12 @@ struct RouteView: View {
         }
     }
 
+    private struct ReachCircle: Identifiable {
+        let center: GeoPoint
+        let radius: Double
+        var id: String { "reach" }
+    }
+
     private struct RouteEnd: Identifiable {
         let id: String
         let title: String
@@ -249,12 +281,20 @@ struct RouteView: View {
 
     private func bottomPanel(candidates: [Candidate]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let category = planner.selectedCategory {
-                Text(summary(for: category, count: candidates.count))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal)
+            HStack(alignment: .firstTextBaseline) {
+                if let category = planner.selectedCategory {
+                    Text(summary(for: category, count: candidates.count))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Pick a category to see places.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                minutesMenu
             }
+            .padding(.horizontal)
 
             if !candidates.isEmpty {
                 ScrollViewReader { proxy in
@@ -266,7 +306,13 @@ struct RouteView: View {
                                     isStop: planner.isStop(candidate.id),
                                     isSelected: selection == candidate.id,
                                     isSaved: planner.savedPlaceIDs.contains(candidate.id),
-                                    onToggleStop: { toggleStop(candidate.id) },
+                                    onToggleStop: {
+                                        if candidate.isAlongRoute {
+                                            toggleStop(candidate.id)
+                                        } else {
+                                            Task { await buildRoute(to: .place(candidate.place)) }
+                                        }
+                                    },
                                     onToggleSaved: { planner.toggleSaved(candidate.id) }
                                 )
                                 .id(candidate.id)
@@ -346,13 +392,41 @@ struct RouteView: View {
         planner.stops.count == 1 ? "1 stop" : "\(planner.stops.count) stops"
     }
 
-    private func summary(for category: PlaceCategory, count: Int) -> String {
-        let radius = Int(planner.mode.maxDetour)
-        switch count {
-        case 0: return "No \(category.title.lowercased()) within \(radius) m of the route that meets the 4.5★ / 100-review bar."
-        case 1: return "1 \(category.title.lowercased()) spot within \(radius) m, in the order you'll pass it."
-        default: return "\(count) \(category.title.lowercased()) spots within \(radius) m, in the order you'll pass them."
+    /// "Within 3 min ▾": how far off the route (or from you) places may be.
+    private var minutesMenu: some View {
+        @Bindable var planner = planner
+        return Menu {
+            Picker("Show places within", selection: $planner.maxMinutes) {
+                ForEach(TripPlanner.minuteChoices, id: \.self) { minutes in
+                    Text("\(minutes) min").tag(minutes)
+                }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: planner.mode.symbol)
+                Text("≤ \(planner.maxMinutes) min")
+                Image(systemName: "chevron.down").font(.caption2)
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color(.secondarySystemBackground), in: Capsule())
         }
+        .accessibilityLabel("Show places within \(planner.maxMinutes) minutes")
+    }
+
+    private func summary(for category: PlaceCategory, count: Int) -> String {
+        let name = category.title.lowercased()
+        let spots = count == 1 ? "1 \(name) spot" : "\(count) \(name) spots"
+        let travel = planner.mode == .bike ? "by bike" : "on foot"
+        if planner.route == nil {
+            return count == 0
+                ? "No \(name) within \(planner.maxMinutes) min \(travel). Try a longer time."
+                : "\(spots) within \(planner.maxMinutes) min \(travel), closest first."
+        }
+        return count == 0
+            ? "No \(name) within \(planner.maxMinutes) min of the route. Try a longer time."
+            : "\(spots) within \(planner.maxMinutes) min of the route, in the order you'll pass them."
     }
 
     private func toggleStop(_ id: String) {
@@ -444,17 +518,18 @@ struct CandidateCard: View {
 
             HStack {
                 OpenBadge(isOpen: candidate.openAtETA, time: candidate.eta)
-                Text("\(Int(candidate.offRoute)) m off")
+                Text(candidate.isAlongRoute ? "\(candidate.minutes) min off route" : "\(candidate.minutes) min away")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button(action: onToggleStop) {
-                    Image(systemName: isStop ? "checkmark.circle.fill" : "plus.circle.fill")
+                    Image(systemName: !candidate.isAlongRoute ? "arrow.triangle.turn.up.right.circle.fill"
+                          : isStop ? "checkmark.circle.fill" : "plus.circle.fill")
                         .font(.title2)
                         .foregroundStyle(isStop ? Color.green : place.category.color)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isStop ? "Remove stop" : "Add stop")
+                .accessibilityLabel(!candidate.isAlongRoute ? "Route here" : isStop ? "Remove stop" : "Add stop")
             }
         }
         .padding(12)
@@ -552,10 +627,28 @@ enum LiveRouting {
         var errorDescription: String? { "Apple Maps didn't return a route." }
     }
 
+    enum Destination {
+        /// A result from the "Where to?" search.
+        case search(MKLocalSearchCompletion)
+        /// A place from the database, e.g. tapped on a card while browsing around you.
+        case place(Place)
+    }
+
     static func route(from start: GeoPoint?, fallback: GeoPoint,
-                      to completion: MKLocalSearchCompletion, mode: TravelMode) async throws -> Route {
-        let found = try await MKLocalSearch(request: MKLocalSearch.Request(completion: completion)).start()
-        guard let destination = found.mapItems.first else { throw NoRoute() }
+                      to target: Destination, mode: TravelMode) async throws -> Route {
+        let destination: MKMapItem
+        let fallbackName: String
+        switch target {
+        case .search(let completion):
+            let found = try await MKLocalSearch(request: MKLocalSearch.Request(completion: completion)).start()
+            guard let item = found.mapItems.first else { throw NoRoute() }
+            destination = item
+            fallbackName = completion.title
+        case .place(let place):
+            destination = MKMapItem(placemark: MKPlacemark(coordinate: place.location.coordinate))
+            destination.name = place.name
+            fallbackName = place.name
+        }
 
         let request = MKDirections.Request()
         request.source = MKMapItem(placemark: MKPlacemark(coordinate: (start ?? fallback).coordinate))
@@ -576,7 +669,7 @@ enum LiveRouting {
         let polyline = best.polyline
         var coordinates = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: polyline.pointCount)
         polyline.getCoordinates(&coordinates, range: NSRange(location: 0, length: polyline.pointCount))
-        let name = destination.name ?? completion.title
+        let name = destination.name ?? fallbackName
         return Route(name: "To \(name)",
                      points: coordinates.map { GeoPoint(lat: $0.latitude, lng: $0.longitude) })
     }
