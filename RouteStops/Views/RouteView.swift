@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 ///
 /// 1. Fan: opens by itself. Six category buttons on an arc around your thumb, with counts.
 /// 2. Plan: the buttons fly to a row at the top, a sheet slides up with the best three places
-///    near a point in time (route) or within a few minutes (no route), and a slider to move that point.
+///    within a few minutes of the route (or of you), and a bar at the bottom to pick those minutes.
 /// 3. Ride: after Go, the map turns dark, the sheet turns ink and counts down to the next stop.
 struct RouteView: View {
     @Environment(TripPlanner.self) private var planner
@@ -21,8 +21,6 @@ struct RouteView: View {
     @State private var camera: MapCameraPosition = .automatic
     @State private var visibleRegion: MKCoordinateRegion?
     @State private var selection: String?
-    /// Metres along the route the planning slider points at.
-    @State private var scrubAlong: Double = 0
     @State private var showingDestination = false
     @State private var showingAll = false
     @State private var showingItinerary = false
@@ -112,7 +110,7 @@ struct RouteView: View {
         let rideLegs = riding ? legs(route: route, target: target) : nil
         let stops = Array(planner.stops.enumerated())
         let reach = (route == nil && screen != .ride) ? [Reach(center: planner.origin, radius: planner.reachRadius)] : []
-        let scrubPoint = (screen == .plan ? route?.point(at: scrubAlong) : nil).map { [$0] } ?? []
+        let scrubPoint = (screen == .plan ? route?.point(at: planner.progressAlong) : nil).map { [$0] } ?? []
         let rider = riding ? route.map { [$0.point(at: planner.progressAlong)] } ?? [] : []
 
         return Map(position: $camera, selection: $selection) {
@@ -169,7 +167,7 @@ struct RouteView: View {
                 .annotationTitles(riding ? .hidden : .automatic)
             }
 
-            // Where the slider points (planning) or where you are (riding a demo route).
+            // Where you are on the route while picking stops.
             ForEach(scrubPoint, id: \.self) { point in
                 Annotation("", coordinate: point.coordinate, anchor: .center) {
                     RiderDot(size: 18)
@@ -404,9 +402,6 @@ struct RouteView: View {
     private func openPlan() {
         fanReturn = nil
         selection = nil
-        if let route = planner.route {
-            scrubAlong = min(max(scrubAlong, planner.progressAlong), route.length)
-        }
         withAnimation(motion) { screen = .plan }
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) { camera = .automatic }
     }
@@ -523,11 +518,11 @@ struct RouteView: View {
         String(UnicodeScalar(UInt8(65 + min(index, 25))))
     }
 
-    /// With a route: the three places nearest the slider's point, in riding order.
+    /// With a route: the three best within reach, in riding order.
     /// Without one: the three best within the chosen minutes.
     private func options(from candidates: [Candidate]) -> [Candidate] {
         if planner.route != nil {
-            return Array(candidates.sorted { abs($0.along - scrubAlong) < abs($1.along - scrubAlong) }.prefix(3))
+            return Array(PinLayout.ranked(candidates, saved: planner.savedPlaceIDs).prefix(3))
                 .sorted { $0.along < $1.along }
         }
         return Array(PinLayout.ranked(candidates, saved: planner.savedPlaceIDs).prefix(3))
@@ -551,13 +546,7 @@ struct RouteView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Palette.muted)
                 }
-                Spacer(minLength: 0)
-                MinutesWheel(minutes: planner.maxMinutes,
-                             caption: planner.route == nil ? "min away" : "min off route") { minutes in
-                    planner.maxMinutes = minutes
-                    selection = nil
-                }
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
                 if candidates.count > options.count {
                     Button("See all \(candidates.count)") { showingAll = true }
                         .font(.system(size: 15, weight: .bold))
@@ -592,36 +581,50 @@ struct RouteView: View {
     }
 
     private var sheetBigText: String {
-        if planner.route != nil { return planner.eta(along: scrubAlong).shortTime }
-        return "≤ \(planner.maxMinutes) min"
+        "≤ \(planner.maxMinutes) min"
     }
 
     private var sheetSubtitle: String {
         let kind = planner.selectedCategory?.title.lowercased() ?? "stops"
-        if let route = planner.route {
-            let km = String(format: "%.1f", scrubAlong / 1000)
-            return scrubAlong < 50 ? "Best \(kind) near the start" : "Best \(kind) near \(km) of \(String(format: "%.1f", route.length / 1000)) km"
+        if planner.route != nil {
+            return "Best \(kind) off your route\(planner.isRiding ? ", still ahead" : "")"
         }
         return "Best \(kind) \(planner.mode == .bike ? "by bike" : "on foot") from you"
     }
 
-    @ViewBuilder
+    /// The bar at the bottom picks how far off the route (or from you) a stop may be.
+    /// It's there whenever you're picking stops; once you Go, the ride's progress line takes its place.
     private var slider: some View {
-        if let route = planner.route, route.length > planner.progressAlong + 1 {
-            VStack(spacing: 2) {
-                Slider(value: $scrubAlong, in: planner.progressAlong...route.length)
-                    .tint(Palette.green)
-                    .accessibilityLabel("Time along the route")
-                    .accessibilityValue(planner.eta(along: scrubAlong).shortTime)
-                HStack {
-                    Text(planner.isRiding ? "You" : "Start")
-                    Spacer()
-                    Text("\(route.name.replacingOccurrences(of: "To ", with: "")), \(planner.finishTime?.shortTime ?? "")")
-                        .lineLimit(1)
+        let choices = TripPlanner.minuteChoices
+        let index = Binding<Double>(
+            get: { Double(choices.firstIndex(of: planner.maxMinutes) ?? choices.firstIndex { $0 >= planner.maxMinutes } ?? 0) },
+            set: { value in
+                let minutes = choices[min(choices.count - 1, max(0, Int(value.rounded())))]
+                guard minutes != planner.maxMinutes else { return }
+                withAnimation(motion) {
+                    planner.maxMinutes = minutes
+                    selection = nil
                 }
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Palette.muted)
             }
+        )
+        return VStack(spacing: 2) {
+            Slider(value: index, in: 0...Double(choices.count - 1), step: 1)
+                .tint(Palette.green)
+                .accessibilityLabel(planner.route == nil ? "Minutes from you" : "Minutes off your route")
+                .accessibilityValue("\(planner.maxMinutes) minutes")
+            HStack(spacing: 0) {
+                ForEach(Array(choices.enumerated()), id: \.offset) { offset, minutes in
+                    Text("\(minutes)")
+                        .foregroundStyle(minutes == planner.maxMinutes ? Palette.green : Palette.muted)
+                        .frame(maxWidth: .infinity, alignment: offset == 0 ? .leading : (offset == choices.count - 1 ? .trailing : .center))
+                }
+            }
+            .font(.system(size: 13, weight: .heavy))
+            .monospacedDigit()
+            .accessibilityHidden(true)
+            Text(planner.route == nil ? "minutes from you" : "minutes off your route")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Palette.muted)
         }
     }
 
@@ -862,7 +865,6 @@ struct RouteView: View {
 
     private func afterNewRoute() {
         selection = nil
-        scrubAlong = 0
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) { camera = .automatic }
     }
 
@@ -919,35 +921,6 @@ private struct ModeSwitch: View {
         .padding(3)
         .background(Capsule().fill(.white))
         .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
-    }
-}
-
-/// "Off route  1  2  3  5  10  15 min": how far you'll go for this stop. Shown every time you pick one.
-private struct MinutesWheel: View {
-    let minutes: Int
-    let caption: String
-    let onChange: (Int) -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Picker(caption, selection: Binding(get: { minutes }, set: onChange)) {
-                ForEach(TripPlanner.minuteChoices, id: \.self) { choice in
-                    Text("\(choice)")
-                        .font(.system(size: 22, weight: .heavy))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                        .tag(choice)
-                }
-            }
-            .pickerStyle(.wheel)
-            .frame(width: 64, height: 78)
-            .clipped()
-            Text(caption)
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Palette.muted)
-                .lineLimit(1)
-                .fixedSize()
-        }
     }
 }
 
@@ -1043,7 +1016,7 @@ private struct RideStopPin: View {
     }
 }
 
-/// The slider's line, become the trip: ridden part in yellow, numbered stops, the finish and its time.
+/// The ride's progress line: ridden part in yellow, numbered stops, the finish and its time.
 private struct ProgressLine: View {
     let planner: TripPlanner
 
