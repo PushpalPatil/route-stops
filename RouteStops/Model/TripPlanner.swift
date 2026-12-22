@@ -46,11 +46,28 @@ final class TripPlanner {
             if let url = bundle.url(forResource: "places", withExtension: "csv") {
                 places = try PlaceCSV.parse(String(contentsOf: url, encoding: .utf8))
             }
+            // Restaurants and cafes from the user's Google Maps saved lists (tools/import_saved_places.py).
+            if let url = bundle.url(forResource: "saved-places", withExtension: "csv") {
+                merge(saved: try PlaceCSV.parse(String(contentsOf: url, encoding: .utf8)))
+            }
             if let url = bundle.url(forResource: "flatiron-to-battery", withExtension: "gpx") {
                 route = GPXParser.parse(try Data(contentsOf: url), fallbackName: "Flatiron to the Battery")
             }
         } catch {
             loadError = "Couldn't load the sample data: \(error.localizedDescription)"
+        }
+    }
+
+    /// Adds saved places, and marks ones already in the database as saved instead of adding them twice.
+    func merge(saved: [Place]) {
+        let existing = Set(places.map(\.id))
+        for place in saved {
+            if place.isSavedInGoogleMaps { savedPlaceIDs.insert(place.id) }
+            if existing.contains(place.id) {
+                if let i = places.firstIndex(where: { $0.id == place.id }) { places[i].lists = place.lists }
+            } else {
+                places.append(place)
+            }
         }
     }
 

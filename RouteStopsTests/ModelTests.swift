@@ -33,7 +33,8 @@ final class ModelTests: XCTestCase {
         let planner = TripPlanner()
         planner.loadBundledData()
         XCTAssertNil(planner.loadError)
-        XCTAssertEqual(planner.places.count, 42)
+        XCTAssertGreaterThan(planner.places.count, 300)
+        XCTAssertGreaterThan(planner.savedPlaceIDs.count, 300)
         XCTAssertEqual(planner.route?.name, "Flatiron to the Battery")
         for category in PlaceCategory.allCases {
             XCTAssertFalse(planner.candidates(for: category).isEmpty, "\(category)")
@@ -60,5 +61,8 @@ final class ModelTests: XCTestCase {
                         location: GeoPoint(lat: 40.74, lng: -73.99), rating: nil, reviewCount: nil)
         XCTAssertFalse(low.passesQualityBar)
         XCTAssertTrue(loo.passesQualityBar)
+        var saved = low
+        saved.lists = ["nyc cafes"]
+        XCTAssertTrue(saved.passesQualityBar, "places you saved skip the bar")
     }
 }

@@ -14,6 +14,7 @@
 		6BFA441E8377334C358A2D1D /* TripPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DE69B8228B509EF489A4F3 /* TripPlanner.swift */; };
 		6D088AAE0A3D12DA795047ED /* places.csv in Resources */ = {isa = PBXBuildFile; fileRef = FD034246E948AA684D9EFDAE /* places.csv */; };
 		7C7ADFC7C3DE27FF45158A7F /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7D94D204217D226DCD1CBF /* LocationProvider.swift */; };
+		7C96F6ACFDEFF62D6ED99E69 /* saved-places.csv in Resources */ = {isa = PBXBuildFile; fileRef = C607C3E2FE464A31B197ED82 /* saved-places.csv */; };
 		7FCB9EF3F353E6202A31FA84 /* ItineraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C600A30A1B03C2BD9AB36DB /* ItineraryView.swift */; };
 		9469D564E7D518293AF24C80 /* Place.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B93888000B956BB0A336DBA /* Place.swift */; };
 		95765ED2100050FECD03C91A /* PlaceCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1342230C31682480FC5468 /* PlaceCSV.swift */; };
@@ -55,6 +56,7 @@
 		C2418BE08A1668160D7C91C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C47A70E5C71986FFD0279BE5 /* RouteStops.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RouteStops.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C54DA6D3973EB90CF925EFF8 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
+		C607C3E2FE464A31B197ED82 /* saved-places.csv */ = {isa = PBXFileReference; path = "saved-places.csv"; sourceTree = "<group>"; };
 		E51217C2A0941DEC9D2BE67B /* RouteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteView.swift; sourceTree = "<group>"; };
 		FD034246E948AA684D9EFDAE /* places.csv */ = {isa = PBXFileReference; path = places.csv; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -99,6 +101,7 @@
 			children = (
 				64BA512C1CE0D2823DBC7FE1 /* flatiron-to-battery.gpx */,
 				FD034246E948AA684D9EFDAE /* places.csv */,
+				C607C3E2FE464A31B197ED82 /* saved-places.csv */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -216,6 +219,7 @@
 			files = (
 				9A5056FBDF430DB000D10707 /* flatiron-to-battery.gpx in Resources */,
 				6D088AAE0A3D12DA795047ED /* places.csv in Resources */,
+				7C96F6ACFDEFF62D6ED99E69 /* saved-places.csv in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

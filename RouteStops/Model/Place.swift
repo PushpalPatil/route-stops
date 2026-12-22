@@ -73,13 +73,18 @@ struct Place: Identifiable, Hashable {
     let location: GeoPoint
     let rating: Double?
     let reviewCount: Int?
+    /// Names of the user's Google Maps lists this place is saved in (from Takeout). Empty if not saved.
+    var lists: [String] = []
+
+    var isSavedInGoogleMaps: Bool { !lists.isEmpty }
 
     static let minRating = 4.5
     static let minReviews = 100
 
     /// "Good place" rule from the project notes: 4.5+ stars and 100+ reviews.
     var passesQualityBar: Bool {
-        if category.skipsQualityBar { return true }
+        // Bathrooms skip the bar, and so do places you saved yourself: you've already vouched for them.
+        if category.skipsQualityBar || isSavedInGoogleMaps { return true }
         guard let rating, let reviewCount else { return false }
         return rating >= Place.minRating && reviewCount >= Place.minReviews
     }

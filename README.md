@@ -21,7 +21,7 @@ The project file is generated from `project.yml` with [XcodeGen](https://github.
 | **Nearby** | 2. Saved-place nudges | Good places that are open now and within N minutes, with saved places (♥) ranked first. Swipe a row, or use the bell, to get a test notification ("Cycle 6 min and get the chocolate chip walnut cookie at Levain."). |
 | **Nudges** | 3. Timed nudges | The 8:30, 3:00 and 9:30 windows from the notes. Schedules a week of local notifications, with a different open place for each window. It's the push version of the Twilio texts. |
 
-The "good place" rule follows the project notes: 4.5★ or higher and 100+ reviews, open when you'd arrive. Bathrooms skip the rating rule.
+The "good place" rule follows the project notes: 4.5★ or higher and 100+ reviews, open when you'd arrive. Bathrooms skip the rating rule, and so do places from your own saved lists, which also show as saved (♥) and rank first in Nearby.
 
 ## Code tour
 
@@ -44,7 +44,10 @@ RouteStops/
   Views/                     SwiftUI + MapKit for SwiftUI (Map, Marker, Annotation, MapPolyline)
   Resources/
     places.csv               42 places: places-v1.csv plus the places found along the demo route (Google Places data, Dec 2026)
+    saved-places.csv         335 restaurants and cafes from Pushpal's Google Maps saved lists
     flatiron-to-battery.gpx  Demo route
+saved-places/                Google Takeout export of the saved lists (input)
+tools/import_saved_places.py Matches each saved place with the Places API and writes saved-places.csv
 ```
 
 Things worth pointing to in an interview:

@@ -36,7 +36,8 @@ enum PlaceCSV {
                 hours: WeeklyHours(field("hours")),
                 location: GeoPoint(lat: lat, lng: lng),
                 rating: Double(field("rating")),
-                reviewCount: Int(field("review_count"))
+                reviewCount: Int(field("review_count")),
+                lists: field("lists").split(separator: "|").map(String.init)
             ))
         }
         return places
