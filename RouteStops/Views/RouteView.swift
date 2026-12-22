@@ -27,6 +27,8 @@ struct RouteView: View {
     @State private var showingAll = false
     @State private var showingItinerary = false
     @State private var isRouting = false
+    /// Where the fan's close button goes back to, when it was opened with "+".
+    @State private var fanReturn: Screen?
 
     private var motion: Animation? {
         reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.82)
@@ -294,6 +296,20 @@ struct RouteView: View {
                             whereToPill(onInk: true)
                         }
                         modeToggle
+                        Spacer(minLength: 0)
+                        if let back = fanReturn {
+                            Button {
+                                closeFan(to: back)
+                            } label: {
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 17, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 44, height: 44)
+                                    .background(Circle().fill(Palette.darkButton))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(back == .ride ? "Back to ride" : "Back to stops")
+                        }
                     }
                 }
                 .padding(.horizontal, 24)
@@ -373,7 +389,20 @@ struct RouteView: View {
         return "Good places within \(planner.maxMinutes) min \(travel)"
     }
 
+    private func openFan(from screen: Screen) {
+        fanReturn = screen
+        bloomed = true
+        go(to: .fan)
+    }
+
+    private func closeFan(to back: Screen) {
+        fanReturn = nil
+        if back == .ride { planner.resumeRide() }
+        go(to: back)
+    }
+
     private func openPlan() {
+        fanReturn = nil
         selection = nil
         if let route = planner.route {
             scrubAlong = min(max(scrubAlong, planner.progressAlong), route.length)
@@ -401,8 +430,7 @@ struct RouteView: View {
             planSheet(candidates: candidates, options: options)
                 .overlay(alignment: .topTrailing) {
                     Button {
-                        bloomed = true
-                        go(to: .fan)
+                        openFan(from: .plan)
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 24, weight: .bold))
@@ -605,7 +633,7 @@ struct RouteView: View {
                 planner.resumeRide()
                 go(to: .ride)
             }
-        } else if planner.route != nil, !planner.stops.isEmpty {
+        } else if planner.route != nil {
             HStack(spacing: 8) {
                 Button {
                     showingItinerary = true
@@ -624,20 +652,14 @@ struct RouteView: View {
                     frameRide()
                 }
             }
-        } else if let finish = planner.finishTime {
-            HStack {
-                Text("Add a stop, or just ride")
-                Spacer()
-                Text("Arrive \(finish.shortTime)").font(.system(size: 16, weight: .heavy)).foregroundStyle(Palette.ink)
-            }
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(Palette.muted)
         }
     }
 
     private var goTitle: String {
+        let arrive = "arrive \(planner.finishTime?.shortTime ?? "")"
+        if planner.stops.isEmpty { return "Just go · \(arrive)" }
         let count = planner.stops.count == 1 ? "1 stop" : "\(planner.stops.count) stops"
-        return "Go · \(count) · arrive \(planner.finishTime?.shortTime ?? "")"
+        return "Go · \(count) · \(arrive)"
     }
 
     /// Along a route: add or remove the stop. Around you: plan a route to the place.
@@ -652,7 +674,13 @@ struct RouteView: View {
                 }
             }
         } else {
-            Task { await buildRoute(to: .place(candidate.place)) }
+            Task {
+                await buildRoute(to: .place(candidate.place))
+                guard planner.route != nil, !planner.isRiding else { return }
+                planner.startRide()
+                go(to: .ride)
+                frameRide()
+            }
         }
     }
 
@@ -707,7 +735,7 @@ struct RouteView: View {
                 Spacer()
                 if planner.ridePhase != .finished {
                     Button {
-                        go(to: .fan)
+                        openFan(from: .ride)
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 22, weight: .bold))
@@ -849,6 +877,7 @@ struct RouteView: View {
                                                     to: destination, mode: planner.mode)
             planner.setLiveRoute(route)
             afterNewRoute()
+            fanReturn = nil
             if screen == .fan { openPlan() }
         } catch {
             planner.loadError = "Couldn't find a route there. \(error.localizedDescription)"

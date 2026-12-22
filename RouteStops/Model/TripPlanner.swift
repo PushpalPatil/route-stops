@@ -110,6 +110,7 @@ final class TripPlanner {
         stops = []
         isLive = false
         progressAlong = 0
+        startTime = Date()
     }
 
     /// Back to "around you": no route, places measured from your location.
@@ -138,6 +139,7 @@ final class TripPlanner {
         stops = []
         isLive = false
         progressAlong = 0
+        startTime = Date()
     }
 
     // MARK: Suggestions
@@ -212,6 +214,7 @@ final class TripPlanner {
 
     func removeStop(placeID: String) {
         stops.removeAll { $0.id == placeID }
+        visitedStopIDs.remove(placeID)
     }
 
     func removeStops(at offsets: IndexSet) {
