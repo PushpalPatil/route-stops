@@ -19,7 +19,29 @@ final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDeleg
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
+    @Published private(set) var isFollowing = false
+    /// Set when location access is denied, so the UI can say why there's no blue dot.
+    var isDenied: Bool { authorization == .denied || authorization == .restricted }
+
     var origin: GeoPoint { current ?? Self.home }
+
+    /// Continuous updates while a live route is on screen. Every 20 m is plenty for stop suggestions.
+    func startFollowing() {
+        isFollowing = true
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 20
+        if manager.authorizationStatus == .notDetermined {
+            manager.requestWhenInUseAuthorization()
+        } else {
+            manager.startUpdatingLocation()
+        }
+    }
+
+    func stopFollowing() {
+        isFollowing = false
+        manager.stopUpdatingLocation()
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
     var isUsingFallback: Bool { current == nil }
 
     func requestLocation() {
@@ -38,7 +60,7 @@ final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDeleg
             self.authorization = manager.authorizationStatus
         }
         if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
-            manager.requestLocation()
+            if isFollowing { manager.startUpdatingLocation() } else { manager.requestLocation() }
         }
     }
 
@@ -50,7 +72,9 @@ final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDeleg
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Keep the fallback start point; the UI says when it's using it.
+        // kCLErrorLocationUnknown (code 0) is temporary: Core Location keeps trying. It's also what the
+        // simulator reports until a location is set under Features > Location. Keep the fallback start
+        // point meanwhile; the UI says when it's using it.
     }
 }
 

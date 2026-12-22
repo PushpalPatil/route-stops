@@ -4,6 +4,9 @@ import SwiftUI
 /// Idea 1: pick a category, see good places along the route, drag one onto the trip to add it as a stop.
 struct RouteView: View {
     @Environment(TripPlanner.self) private var planner
+    @EnvironmentObject private var location: LocationProvider
+    @State private var showingDestination = false
+    @State private var isRouting = false
     @State private var camera: MapCameraPosition = .automatic
     @State private var selection: String?
     @State private var showingImporter = false
@@ -19,7 +22,11 @@ struct RouteView: View {
         NavigationStack {
             map(candidates: candidates)
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    CategoryBar(selected: $planner.selectedCategory)
+                    VStack(spacing: 0) {
+                        whereToBar
+                        CategoryBar(selected: $planner.selectedCategory)
+                    }
+                    .background(.regularMaterial)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     bottomPanel(candidates: candidates)
@@ -50,15 +57,100 @@ struct RouteView: View {
                 }
                 .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.gpxRoute, .xml]) { result in
                     if case .success(let url) = result {
+                        location.stopFollowing()
                         planner.importRoute(from: url)
                         selection = nil
                         camera = .automatic
                     }
                 }
+                .sheet(isPresented: $showingDestination) {
+                    DestinationSearchView(
+                        onPick: { completion in Task { await buildRoute(to: completion) } },
+                        onDemo: {
+                            location.stopFollowing()
+                            planner.loadDemoRoute()
+                            selection = nil
+                            camera = .automatic
+                        }
+                    )
+                }
+                .onChange(of: location.current) { _, newValue in
+                    if let newValue { planner.updateLivePosition(newValue) }
+                }
                 .sheet(isPresented: $showingItinerary) {
                     ItineraryView()
                         .presentationDetents([.medium, .large])
                 }
+        }
+    }
+
+    // MARK: Destination
+
+    /// "Where to?" button, plus a status line while live tracking has no fix yet.
+    private var whereToBar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                showingDestination = true
+            } label: {
+                HStack(spacing: 8) {
+                    if isRouting {
+                        ProgressView()
+                    } else {
+                        Image(systemName: planner.isLive ? "location.fill" : "magnifyingglass")
+                            .foregroundStyle(planner.isLive ? Color.blue : Color.secondary)
+                    }
+                    Text(planner.isLive ? (planner.route?.name ?? "Route") : "Where to?")
+                        .foregroundStyle(planner.isLive ? Color.primary : Color.secondary)
+                        .lineLimit(1)
+                    Spacer()
+                    if planner.isLive, let finish = planner.finishTime {
+                        Text("Arrive \(finish.shortTime)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .disabled(isRouting)
+
+            if let status = locationStatus {
+                Label(status, systemImage: "location.slash")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 8)
+    }
+
+    private var locationStatus: String? {
+        if location.isDenied {
+            return "Location is off for Route Stops. Turn it on in Settings to start from where you are."
+        }
+        guard planner.isLive, location.current == nil else { return nil }
+        #if targetEnvironment(simulator)
+        return "No location yet. In the Simulator, choose Features > Location > Custom Location."
+        #else
+        return "Finding your location…"
+        #endif
+    }
+
+    @MainActor
+    private func buildRoute(to completion: MKLocalSearchCompletion) async {
+        isRouting = true
+        defer { isRouting = false }
+        location.startFollowing()
+        do {
+            let route = try await LiveRouting.route(from: location.current, fallback: LocationProvider.home,
+                                                    to: completion)
+            planner.setLiveRoute(route)
+            selection = nil
+            camera = .automatic
+        } catch {
+            planner.loadError = "Couldn't find a route there. \(error.localizedDescription)"
         }
     }
 
@@ -374,5 +466,110 @@ struct CandidateCard: View {
         )
         .shadow(color: .black.opacity(0.08), radius: 4, y: 2)
         .contentShape(RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+// MARK: - Destination search
+
+/// Autocomplete for the destination, biased to New York.
+final class DestinationSearch: NSObject, ObservableObject, MKLocalSearchCompleterDelegate {
+    @Published var query = "" {
+        didSet {
+            if query.isEmpty { results = [] } else { completer.queryFragment = query }
+        }
+    }
+    @Published private(set) var results: [MKLocalSearchCompletion] = []
+    private let completer = MKLocalSearchCompleter()
+
+    override init() {
+        super.init()
+        completer.delegate = self
+        completer.resultTypes = [.address, .pointOfInterest]
+        completer.region = MKCoordinateRegion(center: LocationProvider.home.coordinate,
+                                              latitudinalMeters: 40_000, longitudinalMeters: 40_000)
+    }
+
+    func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
+        results = completer.results
+    }
+
+    func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+        results = []
+    }
+}
+
+struct DestinationSearchView: View {
+    @StateObject private var search = DestinationSearch()
+    @Environment(\.dismiss) private var dismiss
+    let onPick: (MKLocalSearchCompletion) -> Void
+    let onDemo: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if search.query.isEmpty {
+                    Section {
+                        Button {
+                            onDemo()
+                            dismiss()
+                        } label: {
+                            Label("Demo route: Flatiron to the Battery", systemImage: "bicycle")
+                        }
+                    } footer: {
+                        Text("Search for a place or address to plan a route from where you are now.")
+                    }
+                }
+                ForEach(search.results, id: \.self) { item in
+                    Button {
+                        onPick(item)
+                        dismiss()
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title).foregroundStyle(Color.primary)
+                            if !item.subtitle.isEmpty {
+                                Text(item.subtitle).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search for a place or address")
+            .navigationTitle("Where to?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+/// Plans a route from the live location (or the fallback start) to a searched destination.
+enum LiveRouting {
+    struct NoRoute: LocalizedError {
+        var errorDescription: String? { "Apple Maps didn't return a route." }
+    }
+
+    static func route(from start: GeoPoint?, fallback: GeoPoint,
+                      to completion: MKLocalSearchCompletion) async throws -> Route {
+        let found = try await MKLocalSearch(request: MKLocalSearch.Request(completion: completion)).start()
+        guard let destination = found.mapItems.first else { throw NoRoute() }
+
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: (start ?? fallback).coordinate))
+        request.destination = destination
+        // MapKit has no cycling directions; walking routes use paths and parks, which suit bikes well enough.
+        request.transportType = .walking
+        let directions = try await MKDirections(request: request).calculate()
+        guard let best = directions.routes.first, best.polyline.pointCount >= 2 else { throw NoRoute() }
+
+        let polyline = best.polyline
+        var coordinates = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: polyline.pointCount)
+        polyline.getCoordinates(&coordinates, range: NSRange(location: 0, length: polyline.pointCount))
+        let name = destination.name ?? completion.title
+        return Route(name: "To \(name)",
+                     points: coordinates.map { GeoPoint(lat: $0.latitude, lng: $0.longitude) })
     }
 }

@@ -32,6 +32,10 @@ final class TripPlanner {
     var selectedCategory: PlaceCategory? = .coffee
     private(set) var stops: [Stop] = []
     var savedPlaceIDs: Set<String> = []
+    /// True when the route starts at the phone's live location; ETAs then count from now and from where you are.
+    private(set) var isLive = false
+    /// Metres along the route you've already covered (live routes only). Places behind you are hidden.
+    private(set) var progressAlong: Double = 0
     var loadError: String?
 
     init(places: [Place] = [], route: Route? = nil) {
@@ -71,6 +75,36 @@ final class TripPlanner {
         }
     }
 
+    /// Use a route planned from the live location to a destination.
+    func setLiveRoute(_ newRoute: Route) {
+        route = newRoute
+        stops = []
+        isLive = true
+        progressAlong = 0
+        startTime = Date()
+    }
+
+    /// Called as the live location changes: move along the route and restart the clock from now.
+    func updateLivePosition(_ point: GeoPoint, now: Date = Date()) {
+        guard isLive, let route else { return }
+        let (offRoute, along) = route.project(point)
+        // Ignore fixes far from the route (e.g. a jump while the GPS settles); never move backwards much.
+        guard offRoute < 300, along > progressAlong - 100 else { return }
+        progressAlong = along
+        startTime = now
+        stops.removeAll { $0.along < along - 50 }
+    }
+
+    func loadDemoRoute(bundle: Bundle = .main) {
+        guard let url = bundle.url(forResource: "flatiron-to-battery", withExtension: "gpx"),
+              let data = try? Data(contentsOf: url),
+              let demo = GPXParser.parse(data, fallbackName: "Flatiron to the Battery") else { return }
+        route = demo
+        stops = []
+        isLive = false
+        progressAlong = 0
+    }
+
     func importRoute(from url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -82,6 +116,8 @@ final class TripPlanner {
         }
         route = newRoute
         stops = []
+        isLive = false
+        progressAlong = 0
     }
 
     // MARK: Suggestions
@@ -93,7 +129,7 @@ final class TripPlanner {
             .filter { $0.category == category && $0.passesQualityBar }
             .compactMap { place -> Candidate? in
                 let (offRoute, along) = route.project(place.location)
-                guard offRoute <= mode.maxDetour else { return nil }
+                guard offRoute <= mode.maxDetour, along >= progressAlong - 50 else { return nil }
                 let arrival = eta(along: along, offRoute: offRoute, excluding: place.id)
                 return Candidate(place: place, offRoute: offRoute, along: along,
                                  eta: arrival, openAtETA: place.hours.isOpen(at: arrival))
@@ -107,8 +143,8 @@ final class TripPlanner {
 
     /// Arrival time at a point `along` metres into the route, including time spent at earlier stops.
     func eta(along: Double, offRoute: Double = 0, excluding placeID: String? = nil) -> Date {
-        var seconds = (along + offRoute) / mode.speed
-        for stop in stops where stop.along < along && stop.id != placeID {
+        var seconds = (max(0, along - progressAlong) + offRoute) / mode.speed
+        for stop in stops where stop.along < along && stop.along >= progressAlong && stop.id != placeID {
             seconds += stop.dwell + 2 * stop.offRoute / mode.speed
         }
         return startTime.addingTimeInterval(seconds)

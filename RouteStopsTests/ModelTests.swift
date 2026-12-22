@@ -53,6 +53,23 @@ final class ModelTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(after.timeIntervalSince(before), PlaceCategory.coffee.typicalDwell)
     }
 
+    func testLiveRouteHidesPlacesBehindYou() throws {
+        let planner = TripPlanner()
+        planner.loadBundledData()
+        let demo = try XCTUnwrap(planner.route)
+        planner.setLiveRoute(demo)
+        XCTAssertTrue(planner.isLive)
+        let allFood = planner.candidates(for: .food).count
+        // Jump to the middle of the route: places in the first half drop out, ETAs count from now.
+        let middle = demo.points[demo.points.count / 2]
+        planner.updateLivePosition(middle)
+        XCTAssertGreaterThan(planner.progressAlong, 0)
+        let ahead = planner.candidates(for: .food)
+        XCTAssertLessThan(ahead.count, allFood)
+        XCTAssertTrue(ahead.allSatisfy { $0.along >= planner.progressAlong - 50 })
+        XCTAssertTrue(ahead.allSatisfy { $0.eta >= planner.startTime })
+    }
+
     func testQualityBarSkipsBathrooms() {
         let hours = WeeklyHours("Open 24 hours")
         let low = Place(id: "1", name: "Cafe", address: "", category: .coffee, why: "", hours: hours,
