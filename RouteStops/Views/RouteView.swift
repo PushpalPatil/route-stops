@@ -816,8 +816,8 @@ struct RouteView: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text("You're here. Leave by")
                 .font(.system(size: 19, weight: .bold))
-            BigNumber(value: planner.leaveBy?.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()) ?? "",
-                      unit: planner.leaveBy.map { $0.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))).filter { $0.isLetter } } ?? "")
+            BigNumber(value: planner.leaveBy?.clockParts.time ?? "",
+                      unit: planner.leaveBy?.clockParts.amPM ?? "")
             Text(stop?.place.name ?? "")
                 .font(.system(size: 27, weight: .black))
                 .lineLimit(1)
@@ -839,9 +839,11 @@ struct RouteView: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text("You made it at")
                 .font(.system(size: 19, weight: .bold))
-            BigNumber(value: finished.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()),
-                      unit: finished.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))).filter { $0.isLetter })
-            Text("\(visited == 1 ? "1 stop" : "\(visited) stops"), \(Self.duration(total)) in all")
+            BigNumber(value: finished.clockParts.time, unit: finished.clockParts.amPM)
+            // Demo rides play back sped up, so their clock time says nothing; show the distance instead.
+            let span = planner.isLive ? "\(Self.duration(total)) in all"
+                : String(format: "%.1f km", (planner.route?.length ?? 0) / 1000)
+            Text("\(visited == 1 ? "1 stop" : "\(visited) stops"), \(span)")
                 .font(.system(size: 22, weight: .black))
                 .lineLimit(1)
             BigButton(title: "Done", background: Palette.yellow, foreground: Palette.ink) {
@@ -1050,7 +1052,7 @@ private struct ProgressLine: View {
             }
             .frame(height: 22)
             HStack {
-                Text(planner.isLive ? "You" : "Start")
+                Text(planner.isRiding ? "You" : "Start")
                 Spacer()
                 Text("\(planner.route?.name.replacingOccurrences(of: "To ", with: "") ?? "Finish"), \(planner.finishTime?.shortTime ?? "")")
                     .lineLimit(1)

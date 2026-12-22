@@ -47,6 +47,16 @@ extension UTType {
 
 extension Date {
     var shortTime: String { formatted(date: .omitted, time: .shortened) }
+
+    /// "5:02" and "PM", split for the big ride numbers (no leading zero).
+    var clockParts: (time: String, amPM: String) {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "h:mm"
+        let time = formatter.string(from: self)
+        formatter.dateFormat = "a"
+        return (time, formatter.string(from: self))
+    }
 }
 
 /// Numbered pin for a chosen stop.
