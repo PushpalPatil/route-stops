@@ -858,7 +858,7 @@ struct RouteView: View {
 
 // MARK: - Pieces
 
-/// Bike | Walk, with the current choice filled.
+/// Bike and walk icons side by side, with the current choice filled.
 private struct ModeSwitch: View {
     let mode: TravelMode
     let motion: Animation?
@@ -872,14 +872,10 @@ private struct ModeSwitch: View {
                 Button {
                     withAnimation(motion) { onChange(option) }
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: option.symbol)
-                        Text(option.title)
-                    }
-                    .font(.system(size: 15, weight: .heavy))
+                    Image(systemName: option.symbol)
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(on ? Color.white : Palette.muted)
-                    .padding(.horizontal, 12)
-                    .frame(height: 38)
+                    .frame(width: 46, height: 38)
                     .background {
                         if on {
                             Capsule().fill(Palette.green).matchedGeometryEffect(id: "on", in: selection)
