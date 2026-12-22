@@ -541,7 +541,7 @@ struct RouteView: View {
     private func planSheet(candidates: [Candidate], options: [Candidate]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             // Large time (route) or reach (no route), with "See all".
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(sheetBigText)
                         .font(.system(size: 34, weight: .black))
@@ -551,19 +551,18 @@ struct RouteView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Palette.muted)
                 }
-                Spacer()
+                Spacer(minLength: 0)
+                MinutesWheel(minutes: planner.maxMinutes,
+                             caption: planner.route == nil ? "min away" : "min off route") { minutes in
+                    planner.maxMinutes = minutes
+                    selection = nil
+                }
+                Spacer(minLength: 0)
                 if candidates.count > options.count {
                     Button("See all \(candidates.count)") { showingAll = true }
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(Palette.green)
                 }
-            }
-
-            MinutesChips(minutes: planner.maxMinutes,
-                         label: planner.route == nil ? "Up to" : "Off route",
-                         motion: motion) { minutes in
-                planner.maxMinutes = minutes
-                selection = nil
             }
 
             if options.isEmpty {
@@ -924,38 +923,29 @@ private struct ModeSwitch: View {
 }
 
 /// "Off route  1  2  3  5  10  15 min": how far you'll go for this stop. Shown every time you pick one.
-private struct MinutesChips: View {
+private struct MinutesWheel: View {
     let minutes: Int
-    let label: String
-    let motion: Animation?
+    let caption: String
     let onChange: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text(label)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Palette.muted)
-                .fixedSize()
-            ForEach(TripPlanner.minuteChoices, id: \.self) { choice in
-                let on = choice == minutes
-                Button {
-                    withAnimation(motion) { onChange(choice) }
-                } label: {
+        VStack(spacing: 0) {
+            Picker(caption, selection: Binding(get: { minutes }, set: onChange)) {
+                ForEach(TripPlanner.minuteChoices, id: \.self) { choice in
                     Text("\(choice)")
-                        .font(.system(size: 15, weight: .heavy))
+                        .font(.system(size: 22, weight: .heavy))
                         .monospacedDigit()
-                        .foregroundStyle(on ? Color.white : Palette.ink)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34)
-                        .background(Capsule().fill(on ? Palette.green : Palette.paper))
+                        .foregroundStyle(Palette.ink)
+                        .tag(choice)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(choice) minutes")
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
-            Text("min")
-                .font(.system(size: 13, weight: .bold))
+            .pickerStyle(.wheel)
+            .frame(width: 64, height: 78)
+            .clipped()
+            Text(caption)
+                .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Palette.muted)
+                .lineLimit(1)
                 .fixedSize()
         }
     }

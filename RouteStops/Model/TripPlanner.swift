@@ -34,7 +34,7 @@ final class TripPlanner {
     var mode: TravelMode = .bike
     /// Show places up to this many minutes off the route, or away from you when there's no route.
     var maxMinutes: Int = 3
-    static let minuteChoices = [1, 2, 3, 5, 10, 15]
+    static let minuteChoices = [1, 3, 5, 10, 15, 20]
     /// 16 Madison Square West, the project's fixed start point, used until there's a location fix.
     static let defaultOrigin = GeoPoint(lat: 40.7425, lng: -73.9895)
     /// Where you are now (or the default start). Places are measured from here when there's no route.
