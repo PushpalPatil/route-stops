@@ -1,6 +1,6 @@
-# Route Stops: iOS prototype
+# Detour: iOS prototype
 
-A SwiftUI app for finding good places to stop along a bike or walking route in NYC, plus nudges for good places near you. It's the iOS version of the NYC Places of Interest project. It runs entirely on the device with bundled data: no API keys, no backend, no texting.
+Detour is a SwiftUI app for finding good places to stop along a bike or walking route in NYC, plus nudges for good places near you. It's the iOS version of the NYC Places of Interest project. It runs entirely on the device with bundled data: no API keys, no backend, no texting.
 
 <p align="center">
   <img src="docs/demo.gif" width="280" alt="Picking a coffee stop on the fan, adding it, and riding to it">

@@ -22,7 +22,7 @@ targets:
     info:
       path: RouteStops/Info.plist
       properties:
-        CFBundleDisplayName: Route Stops
+        CFBundleDisplayName: Detour
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
