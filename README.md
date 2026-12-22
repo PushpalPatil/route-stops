@@ -2,9 +2,24 @@
 
 A SwiftUI app for finding good places to stop along a bike or walking route in NYC, plus nudges for good places near you. It's the iOS version of the NYC Places of Interest project. It runs entirely on the device with bundled data: no API keys, no backend, no texting.
 
+<p align="center">
+  <img src="docs/demo.gif" width="280" alt="Picking a coffee stop on the fan, adding it, and riding to it">
+</p>
+
+| Pick a need | Pick a stop | Ride | At the stop |
+|---|---|---|---|
+| <img src="docs/1-fan.jpg" width="190" alt="Fan of six category buttons"> | <img src="docs/2-plan.jpg" width="190" alt="Plan sheet with three lettered options and the minutes bar"> | <img src="docs/3-ride.jpg" width="190" alt="Dark ride screen counting down 7 min to the next stop"> | <img src="docs/4-at-stop.jpg" width="190" alt="You're here, leave by 5:02"> |
+
+## Design goals
+
+- **30 seconds in the app, then eyes on the road.** The app opens straight on a fan of six choices sized for one thumb. One tap shows three options, one tap adds one, one tap goes.
+- **Show the cost, not the data.** Each option says what it adds to the ride ("Add +12m"), and a single bar sets how far off the route you're willing to go. Once you ride, that bar becomes your progress line.
+- **Glanceable while moving.** The map turns dark on Go, and the sheet shows one huge number: minutes to the next stop, then the time to leave by.
+- **Built from real taste.** Places come from my own Google Maps saved lists (matched to Places API data), plus a 4.5★ / 100-review bar for everything else.
+
 ## Run it
 
-1. Unzip, then double-click **RouteStops.xcodeproj** (Xcode 15 or later).
+1. Clone the repo, then double-click **RouteStops.xcodeproj** (Xcode 15 or later).
 2. Pick an iPhone simulator at the top of the window and press **Run** (⌘R). Press ⌘U to run the unit tests.
 3. In the simulator, choose **Features > Location > Custom Location** and enter `40.7425, -73.9895` (16 Madison Square West), or pick **City Bicycle Ride** to watch live tracking move along a route.
 
