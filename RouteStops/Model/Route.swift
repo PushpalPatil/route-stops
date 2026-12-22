@@ -111,3 +111,75 @@ final class GPXParser: NSObject, XMLParserDelegate {
         }
     }
 }
+
+// MARK: - Pin layout
+
+/// Several nearby places shown as one numbered bubble.
+struct PinCluster: Identifiable, Hashable {
+    let id: String
+    let center: GeoPoint
+    let count: Int
+    let minLat: Double, maxLat: Double, minLng: Double, maxLng: Double
+}
+
+/// Keeps the map readable: top picks get full pins, the rest are small dots, and dots that would
+/// overlap at the current zoom are grouped into clusters that split apart as you zoom in.
+enum PinLayout {
+    struct Result {
+        var pins: [Candidate] = []
+        var dots: [Candidate] = []
+        var clusters: [PinCluster] = []
+    }
+
+    /// The best few places by rating, your saves, whether there's a reason to go, and closeness.
+    static func topPicks(_ items: [Candidate], saved: Set<String>, count: Int = 5) -> Set<String> {
+        let scored = items.map { c -> (id: String, score: Double) in
+            var s = (c.place.rating ?? 4.0) * 10
+            if saved.contains(c.id) { s += 8 }
+            if !c.place.why.isEmpty { s += 3 }
+            if c.openAtETA == false { s -= 30 }
+            s -= Double(c.minutes)
+            return (c.id, s)
+        }
+        return Set(scored.sorted { $0.score > $1.score }.prefix(count).map(\.id))
+    }
+
+    /// `cellLat`/`cellLng` are the grid size in degrees; 0 turns clustering off.
+    static func layout(_ items: [Candidate], topIDs: Set<String>, keep: Set<String>,
+                       cellLat: Double, cellLng: Double) -> Result {
+        var result = Result()
+        var rest: [Candidate] = []
+        for c in items {
+            if topIDs.contains(c.id) || keep.contains(c.id) { result.pins.append(c) } else { rest.append(c) }
+        }
+        guard cellLat > 0, cellLng > 0 else {
+            result.dots = rest
+            return result
+        }
+        var cells: [String: [Candidate]] = [:]
+        var order: [String] = []
+        for c in rest {
+            let row = Int((c.place.location.lat / cellLat).rounded(.down))
+            let col = Int((c.place.location.lng / cellLng).rounded(.down))
+            let key = "\(row):\(col)"
+            if cells[key] == nil { order.append(key) }
+            cells[key, default: []].append(c)
+        }
+        for key in order {
+            guard let group = cells[key] else { continue }
+            if group.count == 1 {
+                result.dots.append(group[0])
+                continue
+            }
+            let lats = group.map(\.place.location.lat)
+            let lngs = group.map(\.place.location.lng)
+            result.clusters.append(PinCluster(
+                id: "cluster:" + key,
+                center: GeoPoint(lat: lats.reduce(0, +) / Double(lats.count), lng: lngs.reduce(0, +) / Double(lngs.count)),
+                count: group.count,
+                minLat: lats.min() ?? 0, maxLat: lats.max() ?? 0,
+                minLng: lngs.min() ?? 0, maxLng: lngs.max() ?? 0))
+        }
+        return result
+    }
+}

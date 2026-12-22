@@ -94,6 +94,31 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(loose.allSatisfy { $0.isAlongRoute && $0.minutes <= 5 })
     }
 
+    func testPinLayoutGroupsOverlappingDots() {
+        let planner = TripPlanner()
+        planner.loadBundledData()
+        planner.maxMinutes = 10
+        let food = planner.candidates(for: .food)
+        let top = PinLayout.topPicks(food, saved: planner.savedPlaceIDs, count: 5)
+        XCTAssertEqual(top.count, min(5, food.count))
+        let wide = PinLayout.layout(food, topIDs: top, keep: [], cellLat: 0.006, cellLng: 0.008)
+        XCTAssertEqual(wide.pins.count + wide.dots.count + wide.clusters.map(\.count).reduce(0, +), food.count)
+        XCTAssertFalse(wide.clusters.isEmpty)
+        let off = PinLayout.layout(food, topIDs: top, keep: [], cellLat: 0, cellLng: 0)
+        XCTAssertTrue(off.clusters.isEmpty, "no clustering before the map reports its region")
+    }
+
+    func testNeighborhoodFromZIP() {
+        let hours = WeeklyHours("")
+        func place(_ address: String) -> Place {
+            Place(id: address, name: "x", address: address, category: .coffee, why: "", hours: hours,
+                  location: GeoPoint(lat: 0, lng: 0), rating: nil, reviewCount: nil)
+        }
+        XCTAssertEqual(place("999 Broadway, New York, NY 10010, USA").neighborhood, "Flatiron")
+        XCTAssertEqual(place("1 Main St, Brooklyn, NY 11299").neighborhood, "Brooklyn")
+        XCTAssertNil(place("174 5th Ave").neighborhood)
+    }
+
     func testQualityBarSkipsBathrooms() {
         let hours = WeeklyHours("Open 24 hours")
         let low = Place(id: "1", name: "Cafe", address: "", category: .coffee, why: "", hours: hours,
