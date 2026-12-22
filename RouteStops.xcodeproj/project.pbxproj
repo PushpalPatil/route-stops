@@ -11,6 +11,7 @@
 		1529C91E4C3D0A15242D7442 /* RouteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51217C2A0941DEC9D2BE67B /* RouteView.swift */; };
 		34E6623D17D2D1625EABF6A6 /* NudgesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 381D85105659E2D441AEB712 /* NudgesView.swift */; };
 		4443BEABADADB988F57B9607 /* RouteStopsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A7FEC65A94D4D3A2BFD0D2 /* RouteStopsApp.swift */; };
+		4DC64ADB127948BBFE09E5A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4DFF004BAF48406D813F740A /* Assets.xcassets */; };
 		6BFA441E8377334C358A2D1D /* TripPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DE69B8228B509EF489A4F3 /* TripPlanner.swift */; };
 		6D088AAE0A3D12DA795047ED /* places.csv in Resources */ = {isa = PBXBuildFile; fileRef = FD034246E948AA684D9EFDAE /* places.csv */; };
 		7C7ADFC7C3DE27FF45158A7F /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7D94D204217D226DCD1CBF /* LocationProvider.swift */; };
@@ -41,6 +42,7 @@
 		020CC806B42C03D01179E90B /* RouteStopsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RouteStopsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		302E0AD03EFD53684AD1B6CF /* NudgeScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeScheduler.swift; sourceTree = "<group>"; };
 		381D85105659E2D441AEB712 /* NudgesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgesView.swift; sourceTree = "<group>"; };
+		4DFF004BAF48406D813F740A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5DD796051FC2FA8E1610AD4C /* Nudges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nudges.swift; sourceTree = "<group>"; };
 		64BA512C1CE0D2823DBC7FE1 /* flatiron-to-battery.gpx */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "flatiron-to-battery.gpx"; sourceTree = "<group>"; };
 		6F7D94D204217D226DCD1CBF /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationProvider.swift; sourceTree = "<group>"; };
@@ -118,6 +120,7 @@
 		B5C797CEB6D9779E71980206 /* RouteStops */ = {
 			isa = PBXGroup;
 			children = (
+				4DFF004BAF48406D813F740A /* Assets.xcassets */,
 				C2418BE08A1668160D7C91C5 /* Info.plist */,
 				A6A7FEC65A94D4D3A2BFD0D2 /* RouteStopsApp.swift */,
 				4A42027F3E7D5D293AFE05EE /* Model */,
@@ -217,6 +220,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4DC64ADB127948BBFE09E5A5 /* Assets.xcassets in Resources */,
 				9A5056FBDF430DB000D10707 /* flatiron-to-battery.gpx in Resources */,
 				6D088AAE0A3D12DA795047ED /* places.csv in Resources */,
 				7C96F6ACFDEFF62D6ED99E69 /* saved-places.csv in Resources */,
