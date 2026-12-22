@@ -145,7 +145,7 @@ struct RouteView: View {
         location.startFollowing()
         do {
             let route = try await LiveRouting.route(from: location.current, fallback: LocationProvider.home,
-                                                    to: completion)
+                                                    to: completion, mode: planner.mode)
             planner.setLiveRoute(route)
             selection = nil
             camera = .automatic
@@ -553,17 +553,25 @@ enum LiveRouting {
     }
 
     static func route(from start: GeoPoint?, fallback: GeoPoint,
-                      to completion: MKLocalSearchCompletion) async throws -> Route {
+                      to completion: MKLocalSearchCompletion, mode: TravelMode) async throws -> Route {
         let found = try await MKLocalSearch(request: MKLocalSearch.Request(completion: completion)).start()
         guard let destination = found.mapItems.first else { throw NoRoute() }
 
         let request = MKDirections.Request()
         request.source = MKMapItem(placemark: MKPlacemark(coordinate: (start ?? fallback).coordinate))
         request.destination = destination
-        // MapKit has no cycling directions; walking routes use paths and parks, which suit bikes well enough.
-        request.transportType = .walking
-        let directions = try await MKDirections(request: request).calculate()
-        guard let best = directions.routes.first, best.polyline.pointCount >= 2 else { throw NoRoute() }
+        // Cycling directions for bike trips (needs the iOS 26 SDK, i.e. Xcode 26). If Apple Maps has no
+        // cycling route there, fall back to walking directions, which also follow paths and parks.
+        var best: MKRoute?
+        if mode == .bike {
+            request.transportType = .cycling
+            best = try? await MKDirections(request: request).calculate().routes.first
+        }
+        if best == nil {
+            request.transportType = .walking
+            best = try await MKDirections(request: request).calculate().routes.first
+        }
+        guard let best, best.polyline.pointCount >= 2 else { throw NoRoute() }
 
         let polyline = best.polyline
         var coordinates = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: polyline.pointCount)
